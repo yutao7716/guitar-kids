@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ギターれんしゅう</title>
+<meta name="claude:search" content="子ども向けのギター練習アプリ。チューナー、コード図鑑、1分コードチェンジ、メトロノームとストローク練習、YouTube動画のスロー再生とくり返し、練習カレンダーのシールがある。大きなボタンでiPadで使いやすい。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ギター">
+<meta name="theme-color" content="#ff7a3d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6ec,#1d1410);--card:light-dark(#ffffff,#2b1f19);--ink:light-dark(#3a2418,#fbeee4);--sub:light-dark(#8a6a58,#c9ab98);
+--main:#ff7a3d;--main2:light-dark(#ffe1cc,#5a2f1a);--blue:#2b8cff;--green:#22b573;--red:#ff4d5e;--yellow:#ffc62e;--line:light-dark(#f1dccb,#47342a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:48px;-webkit-user-select:text;user-select:text}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:800}
+.app{display:flex;flex-direction:column;min-height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px 6px}
+header h1{font-size:30px;color:var(--main)}
+header .streak{margin-left:auto;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:800}
+main{flex:1;padding:8px 20px 120px;max-width:1100px;width:100%;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--card);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:800;color:var(--sub);min-height:60px}
+nav button svg{width:30px;height:30px}
+nav button[aria-current=true]{background:var(--main2);color:var(--main)}
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.big{background:var(--main);color:#fff;border-radius:20px;padding:14px 28px;font-size:22px;font-weight:800;min-height:64px;box-shadow:0 5px 0 #d55a20}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #d55a20}
+.big.blue{background:var(--blue);box-shadow:0 5px 0 #1866c4}.big.green{background:var(--green);box-shadow:0 5px 0 #138552}.big.red{background:var(--red);box-shadow:0 5px 0 #c42a3a}
+.pill{background:var(--main2);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:800;min-height:48px}
+.pill[aria-pressed=true]{background:var(--main);color:#fff}
+.muted{color:var(--sub);font-size:15px}
+.title2{font-size:24px;margin-bottom:12px}
+/* home */
+.timer{font-size:72px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.goalbar{height:22px;background:var(--main2);border-radius:999px;overflow:hidden;margin:14px 0}
+.goalbar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--main));border-radius:999px;transition:width .5s}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.cal b{font-size:13px;color:var(--sub)}
+.cal span{aspect-ratio:1;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:15px;position:relative}
+.cal span.today{outline:3px solid var(--main)}
+.cal span.star{background:var(--yellow);color:#5a3a00;font-weight:800}
+.cal span.some{background:var(--main2)}
+.cal svg{position:absolute;inset:8%;width:84%;height:84%;opacity:.95}
+/* tuner */
+.gauge{position:relative;max-width:560px;margin:0 auto}
+.gauge svg{width:100%;display:block}
+.note{font-size:96px;font-weight:800;text-align:center;line-height:1}
+.tmsg{text-align:center;font-size:24px;font-weight:800;min-height:36px}
+.strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.strings button{background:var(--main2);border-radius:18px;padding:10px 4px;font-weight:800;font-size:22px;min-height:72px;line-height:1.1}
+.strings button small{display:block;font-size:13px;color:var(--sub)}
+.strings button.hit{background:var(--green);color:#fff}.strings button.hit small{color:#e8fff3}
+/* chords */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--main2);border-radius:16px;font-size:22px;font-weight:800;min-width:72px;min-height:56px;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--main);color:#fff}
+.diagram{display:flex;justify-content:center}
+.diagram svg{width:min(100%,360px);height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:15px}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:4px}
+/* change */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center}
+.vs .cname{font-size:64px;font-weight:800}
+.count{font-size:110px;font-weight:800;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.tap{width:100%;min-height:170px;font-size:34px;border-radius:28px}
+/* metronome */
+.beats{display:flex;justify-content:center;gap:14px;margin:12px 0}
+.beats i{width:56px;height:56px;border-radius:50%;background:var(--main2);transition:transform .08s}
+.beats i.on{background:var(--main);transform:scale(1.2)}
+.beats i.on.first{background:var(--red)}
+.bpm{font-size:84px;font-weight:800;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--main);min-height:44px}
+.strum{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}
+.strum div{background:var(--bg);border-radius:14px;text-align:center;font-size:40px;font-weight:800;padding:6px 0;color:var(--sub)}
+.strum div small{display:block;font-size:14px}
+.strum div.now{background:var(--blue);color:#fff}
+.prog{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.prog span{font-size:34px;font-weight:800;background:var(--bg);border-radius:16px;padding:6px 18px}
+.prog span.now{background:var(--green);color:#fff;transform:scale(1.1)}
+/* youtube */
+.ytwrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:20px;overflow:hidden}
+.ytwrap>div,.ytwrap iframe{position:absolute;inset:0;width:100%;height:100%}
+.ytempty{color:#fff;display:grid;place-items:center;text-align:center;padding:20px}
+.vlist{display:grid;gap:8px}
+.vlist div{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px}
+.vlist div button:first-child{flex:1;text-align:left;background:none;font-weight:800;min-height:48px}
+.del{background:var(--main2);border-radius:12px;min-width:48px;min-height:48px}
+.modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:20;padding:20px}
+.modal.on{display:grid}
+.modal .card{max-width:440px;width:100%;text-align:center}
+.celebrate{font-size:40px;font-weight:800;color:var(--main)}
+@media (max-width:640px){header h1{font-size:24px}.note{font-size:72px}.timer{font-size:56px}.vs .cname{font-size:48px}nav button{font-size:12px}.strum div{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><path d="M44 6l14 14-8 3-12 12a11 11 0 01-3 15c-6 6-16 6-22 0s-6-16 0-22a11 11 0 0115-3l12-12z" fill="#ff7a3d"/><circle cx="24" cy="40" r="5" fill="#fff6ec"/></svg>
+  <h1>ギターれんしゅう</h1>
+  <div class="streak" id="streak">れんぞく 0日</div>
+</header>
+<main>
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <div class="grid2">
+    <div class="card">
+      <h2 class="title2">きょうの れんしゅう</h2>
+      <div class="timer" id="ptime">0:00</div>
+      <div class="goalbar"><i id="pbar" style="width:0%"></i></div>
+      <p class="muted" id="pgoal" style="text-align:center;margin:0 0 14px">もくひょう 10ぷん</p>
+      <div class="row" style="justify-content:center">
+        <button class="big green" id="pstart">スタート</button>
+        <button class="pill" id="pgoalbtn">もくひょうを かえる</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 class="title2" style="margin:0" id="calTitle">カレンダー</h2>
+        <div class="row"><button class="pill" id="calPrev" aria-label="まえの月">‹</button><button class="pill" id="calNext" aria-label="つぎの月">›</button></div>
+      </div>
+      <div class="cal" id="cal"></div>
+      <p class="muted" style="margin:10px 0 0">もくひょうを たっせいすると ほしの シールが もらえるよ</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2 class="title2">なにを れんしゅうする？</h2>
+    <div class="grid2" id="homeLinks"></div>
+  </div>
+</section>
+
+<!-- TUNER -->
+<section class="view" id="v-tuner">
+  <div class="card">
+    <h2 class="title2">チューナー</h2>
+    <div class="gauge"><svg id="gauge" viewBox="0 0 300 170" aria-hidden="true"></svg></div>
+    <div class="note" id="tnote">−</div>
+    <div class="tmsg" id="tmsg">マイクを オンにして げんを ひいてね</div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="big blue" id="micBtn">マイクを オン</button>
+    </div>
+    <p class="muted" style="text-align:center" id="micNote"></p>
+    <h3 style="margin-top:18px">おてほんの おと（タップで なるよ）</h3>
+    <div class="strings" id="strings"></div>
+  </div>
+</section>
+
+<!-- CHORDS -->
+<section class="view" id="v-chords">
+  <div class="card">
+    <h2 class="title2">コードずかん</h2>
+    <div class="chips" id="chordChips"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:56px" id="cName">C</h2><span class="muted" id="cRead"></span></div>
+      <div class="diagram" id="cDiagram"></div>
+      <div class="legend"><span><i style="background:#2b8cff"></i>1 ひとさしゆび</span><span><i style="background:#22b573"></i>2 なかゆび</span><span><i style="background:#ff7a3d"></i>3 くすりゆび</span><span><i style="background:#b05cff"></i>4 こゆび</span></div>
+    </div>
+    <div class="card">
+      <h3 class="title2">きいてみよう</h3>
+      <div class="row">
+        <button class="big" id="cStrum">ジャーン</button>
+        <button class="big blue" id="cArp">ひとつずつ</button>
+      </div>
+      <p class="muted">○ は おさえないで ならす げん、× は ならさない げんだよ。<br>ずの ひだりはしが 6げん（いちばん ふとい げん）、みぎはしが 1げんだよ。</p>
+      <p id="cTip" style="font-weight:800"></p>
+    </div>
+  </div>
+</section>
+
+<!-- CHANGE -->
+<section class="view" id="v-change">
+  <div class="card">
+    <h2 class="title2">1ぷん コードチェンジ</h2>
+    <p class="muted" style="margin-top:0">2つの コードを 1ぷんかん いったりきたり。かえられたら ボタンを タップして かぞえよう。</p>
+    <div class="vs">
+      <div><div class="cname" id="chA">C</div><select id="selA" aria-label="コード1"></select></div>
+      <div style="font-size:32px;font-weight:800">⇄</div>
+      <div><div class="cname" id="chB">G</div><select id="selB" aria-label="コード2"></select></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><span class="muted" id="chTimeLbl">のこり</span><span class="muted" id="chBest">さいこう きろく: −</span></div>
+    <div class="count" id="chTime">60</div>
+    <div class="count" style="font-size:56px;color:var(--main)" id="chCount">0 かい</div>
+    <div style="margin-top:14px"><button class="big tap" id="chTap">スタート</button></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="pill" id="chReset">やりなおす</button></div>
+  </div>
+</section>
+
+<!-- METRONOME -->
+<section class="view" id="v-metro">
+  <div class="card">
+    <h2 class="title2">メトロノーム ＆ ストローク</h2>
+    <div class="bpm" id="bpm">80</div>
+    <p class="muted" style="text-align:center;margin:0" id="bpmName">あるく はやさ</p>
+    <div class="row" style="flex-wrap:nowrap"><button class="pill" id="bpmDown" aria-label="おそく">−5</button><input type="range" id="bpmRange" min="40" max="160" step="1" value="80" aria-label="テンポ"><button class="pill" id="bpmUp" aria-label="はやく">+5</button></div>
+    <div class="beats" id="beats"></div>
+    <div class="row" style="justify-content:center"><button class="big" id="metroBtn">スタート</button></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="title2">ストロークの かたち</h3>
+      <div class="chips" id="strumChips"></div>
+      <div class="strum" id="strum"></div>
+      <p class="muted">↓ は した、↑ は うえに ふる。・ の ときも てを うごかし つづけよう（からぶり）。</p>
+    </div>
+    <div class="card">
+      <h3 class="title2">コードしんこう（1しょうせつで かわる）</h3>
+      <div class="chips" id="progChips"></div>
+      <div class="prog" id="prog"></div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="view" id="v-yt">
+  <div class="card">
+    <h2 class="title2">どうがで れんしゅう</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button class="big green" id="vidPick">iPadの どうがを えらぶ</button>
+      <input type="file" id="vidFile" accept="video/*" hidden>
+      <span class="muted">しゃしん・ファイルから えらべるよ</span>
+    </div>
+    <div class="row" style="flex-wrap:nowrap"><input id="ytUrl" placeholder="YouTubeの URLを はりつけ" style="flex:1" inputmode="url" autocomplete="off"><button class="big blue" id="ytLoad">ひらく</button></div>
+  </div>
+  <div class="card">
+    <div class="ytwrap"><div id="ytPlayer"><div class="ytempty">どうがを えらぶか、YouTubeの URLを いれてね</div></div><video id="locVid" playsinline controls style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video></div>
+    <p id="nowName" style="font-weight:800;margin:10px 0 0"></p>
+    <h3 style="margin:16px 0 8px">はやさ</h3>
+    <div class="chips" id="ytSpeeds"></div>
+    <h3 style="margin:16px 0 8px">くりかえし（A〜B）</h3>
+    <div class="row">
+      <button class="pill" id="ytA">A ここから</button>
+      <button class="pill" id="ytB">B ここまで</button>
+      <button class="pill" id="ytLoopOff">くりかえし オフ</button>
+      <button class="pill" id="ytBack">5びょう もどる</button>
+      <span class="muted" id="ytLoopLbl"></span>
+    </div>
+    <h3 style="margin:16px 0 8px">お気に入り</h3>
+    <div class="row" style="flex-wrap:nowrap;margin-bottom:10px"><input id="ytName" placeholder="なまえ（れい: きらきらぼし）" style="flex:1"><button class="pill" id="ytSave">ほぞん</button></div>
+    <div class="vlist" id="ytList"></div>
+    <p class="muted" id="ytNote"></p>
+  </div>
+</section>
+</main>
+
+<nav id="nav"></nav>
+</div>
+
+<div class="modal" id="modal"><div class="card"><div class="celebrate" id="mTitle">やったね！</div><p id="mBody" style="font-size:20px"></p><div id="mExtra"></div><button class="big" id="mOk">OK</button></div></div>
+
+<script>
+{
+/* ---------- storage ---------- */
+const KEY='guitarKids.v1';
+let S={days:{},goal:10,best:{},videos:[],bpm:80};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+/* ---------- audio ---------- */
+let AC=null;
+const ac=()=>{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+const OPEN=[82.41,110,146.83,196,246.94,329.63];// 6→1
+const bufCache={};
+function pluckBuf(f){
+  const k=f.toFixed(2);if(bufCache[k])return bufCache[k];
+  const c=ac(),sr=c.sampleRate,len=Math.floor(sr*2.2),b=c.createBuffer(1,len,sr),d=b.getChannelData(0);
+  const N=Math.round(sr/f),line=new Float32Array(N);
+  for(let i=0;i<N;i++)line[i]=Math.random()*2-1;
+  let p=0,prev=0;
+  for(let i=0;i<len;i++){const cur=line[p];const nx=line[(p+1)%N];line[p]=0.996*0.5*(cur+nx);d[i]=cur*0.5;p=(p+1)%N}
+  // gentle lowpass
+  for(let i=1;i<len;i++){d[i]=d[i]*0.6+d[i-1]*0.4}
+  return bufCache[k]=b;
+}
+function pluck(f,t=0,g=0.7){
+  const c=ac(),s=c.createBufferSource(),gn=c.createGain();s.buffer=pluckBuf(f);gn.gain.value=g;s.connect(gn).connect(c.destination);s.start(c.currentTime+t);
+}
+const fretF=(str,fret)=>OPEN[str]*Math.pow(2,fret/12);
+
+/* ---------- chords ---------- */
+// frets 6→1 (-1 = ×), fingers 6→1
+const CH={
+ 'C':{f:[-1,3,2,0,1,0],n:[0,3,2,0,1,0],r:'シー',tip:'くすりゆびで 5げんを しっかり。1げんが ならないなら ひとさしゆびを たてて！'},
+ 'G':{f:[3,2,0,0,0,3],n:[2,1,0,0,0,3],r:'ジー',tip:'6げんと 1げんを おさえる。6本 ぜんぶ ならそう。'},
+ 'D':{f:[-1,-1,0,2,3,2],n:[0,0,0,1,3,2],r:'ディー',tip:'さんかくの かたち。4げんから したの 4本だけ ならすよ。'},
+ 'A':{f:[-1,0,2,2,2,0],n:[0,0,1,2,3,0],r:'エー',tip:'3本の ゆびを ならべて ぎゅっと。6げんは ならさない。'},
+ 'E':{f:[0,2,2,1,0,0],n:[0,2,3,1,0,0],r:'イー',tip:'6本 ぜんぶ ならせる げんきな コード。'},
+ 'Am':{f:[-1,0,2,2,1,0],n:[0,0,2,3,1,0],r:'エーマイナー',tip:'E の かたちを 1げん ずらすと Am だよ。'},
+ 'Em':{f:[0,2,2,0,0,0],n:[0,2,3,0,0,0],r:'イーマイナー',tip:'ゆび 2本だけ！いちばん かんたんな コード。'},
+ 'Dm':{f:[-1,-1,0,2,3,1],n:[0,0,0,2,3,1],r:'ディーマイナー',tip:'D と にているけど 1げんが 1フレット。'},
+ 'E7':{f:[0,2,0,1,0,0],n:[0,2,0,1,0,0],r:'イーセブン',tip:'E から くすりゆびを はなすだけ。'},
+ 'A7':{f:[-1,0,2,0,2,0],n:[0,0,2,0,3,0],r:'エーセブン',tip:'A から まんなかの ゆびを はなすよ。'},
+ 'D7':{f:[-1,-1,0,2,1,2],n:[0,0,0,2,1,3],r:'ディーセブン',tip:'D を さかさまに した かたち。'},
+ 'G7':{f:[3,2,0,0,0,1],n:[3,2,0,0,0,1],r:'ジーセブン',tip:'1げんは ひとさしゆびで 1フレット。'},
+ 'Fmaj7':{f:[-1,-1,3,2,1,0],n:[0,0,3,2,1,0],r:'エフメジャーセブン',tip:'むずかしい F の かわりに つかえる かんたん バージョン。'},
+};
+const CHN=Object.keys(CH);
+const FC=['#2b8cff','#22b573','#ff7a3d','#b05cff'];
+function strumChord(name,arp=false){
+  const c=CH[name];let k=0;
+  c.f.forEach((fr,i)=>{if(fr<0)return;pluck(fretF(i,fr),arp?k*0.35:k*0.028,arp?0.8:0.45);k++});
+}
+function diagramSVG(name){
+  const c=CH[name],W=320,H=360,x0=62,y0=60,sw=44,fh=62,frets=4;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} の おさえかた">`;
+  s+=`<rect x="${x0}" y="${y0-6}" width="${sw*5}" height="8" rx="3" fill="currentColor"/>`;
+  for(let i=1;i<=frets;i++)s+=`<line x1="${x0}" x2="${x0+sw*5}" y1="${y0+i*fh}" y2="${y0+i*fh}" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>`;
+  for(let i=0;i<6;i++){const x=x0+i*sw;s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y0+frets*fh}" stroke="currentColor" stroke-width="${3.6-i*0.45}"/>`;
+    s+=`<text x="${x}" y="${y0+frets*fh+30}" text-anchor="middle" font-size="16" fill="currentColor" opacity=".6">${6-i}</text>`}
+  for(let i=1;i<=frets;i++)s+=`<text x="${x0-40}" y="${y0+i*fh-fh/2+6}" text-anchor="middle" font-size="15" fill="currentColor" opacity=".5">${i}</text>`;
+  c.f.forEach((fr,i)=>{const x=x0+i*sw;
+    if(fr<0)s+=`<text x="${x}" y="${y0-18}" text-anchor="middle" font-size="26" font-weight="800" fill="#ff4d5e">×</text>`;
+    else if(fr===0)s+=`<circle cx="${x}" cy="${y0-26}" r="10" fill="none" stroke="currentColor" stroke-width="3"/>`;
+    else{const y=y0+fr*fh-fh/2,col=FC[c.n[i]-1]||'#888';s+=`<circle cx="${x}" cy="${y}" r="19" fill="${col}"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${c.n[i]}</text>`}
+  });
+  return s+'</svg>';
+}
+let curChord='C';
+function showChord(n){curChord=n;
+  $('cName').textContent=n;$('cRead').textContent=CH[n].r;$('cDiagram').innerHTML=diagramSVG(n);$('cTip').textContent=CH[n].tip;
+  document.querySelectorAll('#chordChips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===n));
+}
+$('chordChips').innerHTML=CHN.map(n=>`<button data-c="${n}" aria-pressed="false">${n}</button>`).join('');
+$('chordChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showChord(b.dataset.c);strumChord(b.dataset.c)}});
+$('cStrum').addEventListener('click',()=>strumChord(curChord));
+$('cArp').addEventListener('click',()=>strumChord(curChord,true));
+showChord('C');
+
+/* ---------- nav ---------- */
+const ICON={
+ home:'<path d="M4 12l8-7 8 7v8h-5v-5H9v5H4z" fill="currentColor"/>',
+ tuner:'<path d="M3 16a9 9 0 0118 0" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 16l4-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="16" r="2" fill="currentColor"/>',
+ chords:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v18M12 3v18M15 3v18M5 9h14M5 15h14" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>',
+ change:'<path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ metro:'<path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 17l5-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+ yt:'<rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9l5 3-5 3z" fill="var(--card)"/>'
+};
+const VIEWS=[['home','ホーム'],['tuner','チューナー'],['chords','コード'],['change','チェンジ'],['metro','リズム'],['yt','どうが']];
+const DESC={tuner:'まずは チューニング',chords:'おさえかたを みる・きく',change:'1ぷんで なんかい かえられる？',metro:'テンポに あわせて ジャカジャカ',yt:'どうがを ゆっくり・くりかえし'};
+$('nav').innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('');
+$('homeLinks').innerHTML=VIEWS.slice(1).map(([k,l])=>`<button class="pill" data-v="${k}" style="display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:20px;min-height:84px"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" style="color:var(--main);flex:none">${ICON[k]}</svg><span><b style="font-size:20px">${l}</b><br><span class="muted">${DESC[k]}</span></span></button>`).join('');
+function go(v){
+  if(!VIEWS.some(x=>x[0]===v))v='home';
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  if(v!=='tuner')stopMic();
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ---------- practice timer / calendar ---------- */
+let running=false,lastTick=0;
+const today=()=>dkey(new Date());
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function renderTimer(){
+  const sec=S.days[today()]||0;$('ptime').textContent=fmt(sec);
+  $('pbar').style.width=Math.min(100,sec/(S.goal*60)*100)+'%';
+  $('pgoal').textContent=`もくひょう ${S.goal}ぷん`+(sec>=S.goal*60?' ・ たっせい！':'');
+}
+function addSec(n){
+  const k=today(),before=S.days[k]||0;S.days[k]=before+n;
+  if(before<S.goal*60&&S.days[k]>=S.goal*60){renderCal();renderStreak();celebrate('ほしの シール ゲット！',`きょうの もくひょう ${S.goal}ぷん たっせい！`)}
+  save();renderTimer();
+}
+setInterval(()=>{if(!running)return;const now=Date.now();const d=(now-lastTick)/1000;if(d>=1){lastTick+=Math.floor(d)*1000;addSec(Math.floor(d))}},250);
+$('pstart').addEventListener('click',()=>{running=!running;lastTick=Date.now();$('pstart').textContent=running?'ストップ':'スタート';$('pstart').className='big '+(running?'red':'green');renderCal()});
+$('pgoalbtn').addEventListener('click',()=>{
+  const opts=[5,10,15,20,30];
+  $('mExtra').innerHTML='<div class="chips" style="justify-content:center;margin-bottom:16px">'+opts.map(o=>`<button data-g="${o}" aria-pressed="${o===S.goal}">${o}ぷん</button>`).join('')+'</div>';
+  showModal('もくひょう','1にち なんぷん れんしゅうする？');
+});
+$('mExtra').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.goal=+b.dataset.g;save();renderTimer();renderCal();hideModal()});
+let calM=new Date();calM.setDate(1);
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7L2 9.3l7-.8z" fill="#ff9d00"/></svg>';
+function renderCal(){
+  const y=calM.getFullYear(),m=calM.getMonth();
+  $('calTitle').textContent=`${y}ねん ${m+1}がつ`;
+  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),t=today();
+  let h='日月火水木金土'.split('').map(d=>`<b>${d}</b>`).join('');
+  for(let i=0;i<first;i++)h+='<span style="background:none"></span>';
+  for(let d=1;d<=n;d++){const k=dkey(new Date(y,m,d)),sec=S.days[k]||0;
+    const cls=[k===t?'today':'',sec>=S.goal*60?'star':sec>0?'some':''].join(' ');
+    h+=`<span class="${cls}" title="${Math.round(sec/60)}ぷん">${sec>=S.goal*60?STAR:''}<em style="position:relative;font-style:normal">${d}</em></span>`}
+  $('cal').innerHTML=h;
+}
+$('calPrev').addEventListener('click',()=>{calM.setMonth(calM.getMonth()-1);renderCal()});
+$('calNext').addEventListener('click',()=>{calM.setMonth(calM.getMonth()+1);renderCal()});
+function renderStreak(){
+  let d=new Date(),n=0;
+  if(!S.days[dkey(d)])d.setDate(d.getDate()-1);
+  while((S.days[dkey(d)]||0)>0){n++;d.setDate(d.getDate()-1)}
+  $('streak').textContent=`れんぞく ${n}日`;
+}
+
+/* ---------- modal ---------- */
+function showModal(t,b){$('mTitle').textContent=t;$('mBody').textContent=b;$('modal').classList.add('on')}
+function hideModal(){$('modal').classList.remove('on');$('mExtra').innerHTML=''}
+function celebrate(t,b){$('mExtra').innerHTML=`<div style="width:120px;margin:0 auto 10px">${STAR}</div>`;showModal(t,b);
+  try{const c=ac();[523.25,659.25,783.99,1046.5].forEach((f,i)=>pluck(f/2,i*0.12,0.5))}catch(e){}}
+$('mOk').addEventListener('click',hideModal);
+
+/* ---------- tuner ---------- */
+const NOTES=['ド','ド#','レ','レ#','ミ','ファ','ファ#','ソ','ソ#','ラ','ラ#','シ'];
+const NOTES_EN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SNAME=['6 ミ','5 ラ','4 レ','3 ソ','2 シ','1 ミ'];
+$('strings').innerHTML=OPEN.map((f,i)=>`<button data-s="${i}">${SNAME[i].split(' ')[1]}<small>${6-i}げん (${['E','A','D','G','B','E'][i]})</small></button>`).join('');
+$('strings').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pluck(OPEN[+b.dataset.s],0,0.9)});
+function drawGauge(cents){
+  const g=$('gauge');let s='';
+  const cx=150,cy=155,r=130;
+  const arc=(a0,a1,col)=>{const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[a,b]=[p(a0),p(a1)];return `<path d="M${a[0]} ${a[1]}A${r} ${r} 0 0 1 ${b[0]} ${b[1]}" stroke="${col}" stroke-width="22" fill="none"/>`};
+  const ang=c=>Math.PI*1.5+(c/50)*(Math.PI*0.42);
+  s+=arc(ang(-50),ang(-12),'#ff4d5e44')+arc(ang(-12),ang(-5),'#ffc62e')+arc(ang(-5),ang(5),'#22b573')+arc(ang(5),ang(12),'#ffc62e')+arc(ang(12),ang(50),'#ff4d5e44');
+  s+=`<text x="22" y="165" font-size="16" fill="currentColor" opacity=".6">ひくい</text><text x="278" y="165" font-size="16" text-anchor="end" fill="currentColor" opacity=".6">たかい</text>`;
+  if(cents!=null){const a=ang(Math.max(-50,Math.min(50,cents)));const col=Math.abs(cents)<=5?'#22b573':Math.abs(cents)<=12?'#e0a800':'#ff4d5e';
+    s+=`<line x1="${cx}" y1="${cy}" x2="${cx+(r-14)*Math.cos(a)}" y2="${cy+(r-14)*Math.sin(a)}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`}
+  s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="currentColor"/>`;
+  g.innerHTML=s;
+}
+drawGauge(null);
+let micStream=null,analyser=null,rafId=0,buf=null,smooth=null,silentSince=0;
+function autoCorr(b,sr){
+  let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];rms=Math.sqrt(rms/b.length);if(rms<0.012)return -1;
+  let r1=0,r2=b.length-1;const th=0.2;
+  for(let i=0;i<b.length/2;i++)if(Math.abs(b[i])<th){r1=i;break}
+  for(let i=1;i<b.length/2;i++)if(Math.abs(b[b.length-i])<th){r2=b.length-i;break}
+  const x=b.slice(r1,r2),n=x.length,c=new Float32Array(n);
+  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++)c[i]+=x[j]*x[j+i];
+  let d=0;while(d<n-1&&c[d]>c[d+1])d++;
+  let mx=-1,mp=-1;for(let i=d;i<n;i++)if(c[i]>mx){mx=c[i];mp=i}
+  if(mp<1||mp>=n-1)return -1;
+  const x1=c[mp-1],x2=c[mp],x3=c[mp+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;
+  const T=a?mp-bb/(2*a):mp;return sr/T;
+}
+function tunerLoop(){
+  analyser.getFloatTimeDomainData(buf);
+  const f=autoCorr(buf,AC.sampleRate);
+  if(f>60&&f<1200){
+    smooth=smooth?smooth*0.7+f*0.3:f;
+    if(Math.abs(smooth-f)/f>0.06)smooth=f;
+    const midi=69+12*Math.log2(smooth/440),nr=Math.round(midi),cents=Math.round((midi-nr)*100);
+    $('tnote').textContent=NOTES[(nr%12+12)%12];
+    drawGauge(cents);
+    // nearest string
+    let bi=0,bd=1e9;OPEN.forEach((o,i)=>{const d=Math.abs(12*Math.log2(smooth/o));if(d<bd){bd=d;bi=i}});
+    const sc=Math.round(1200*Math.log2(smooth/OPEN[bi]));
+    document.querySelectorAll('#strings button').forEach((b,i)=>b.classList.toggle('hit',i===bi&&Math.abs(sc)<=5));
+    const ok=Math.abs(cents)<=5;
+    $('tmsg').textContent=ok?'ぴったり！':(cents<0?'すこし ひくい → ペグを しめて あげよう':'すこし たかい → ペグを ゆるめて さげよう');
+    $('tmsg').style.color=ok?'var(--green)':'';
+    silentSince=0;
+  }else if(!silentSince)silentSince=performance.now();
+  else if(performance.now()-silentSince>1500){$('tmsg').textContent='げんを 1本 ひいてね';$('tmsg').style.color='';}
+  rafId=requestAnimationFrame(tunerLoop);
+}
+async function startMic(){
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomic');
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const c=ac();const src=c.createMediaStreamSource(micStream);analyser=c.createAnalyser();analyser.fftSize=2048;buf=new Float32Array(analyser.fftSize);src.connect(analyser);
+    $('micBtn').textContent='マイクを オフ';$('micBtn').className='big red';$('micNote').textContent='';
+    tunerLoop();
+  }catch(e){
+    micStream=null;
+    $('micNote').textContent=location.protocol!=='https:'&&location.hostname!=='localhost'?'マイクは https の ページでしか つかえません。したの おてほんの おとで みみで あわせてね。':'マイクが つかえませんでした。せっていで マイクを ゆるすか、したの おてほんの おとで あわせてね。';
+  }
+}
+function stopMic(){
+  if(!micStream)return;cancelAnimationFrame(rafId);micStream.getTracks().forEach(t=>t.stop());micStream=null;
+  $('micBtn').textContent='マイクを オン';$('micBtn').className='big blue';drawGauge(null);$('tnote').textContent='−';$('tmsg').textContent='マイクを オンにして げんを ひいてね';
+  document.querySelectorAll('#strings button').forEach(b=>b.classList.remove('hit'));
+}
+$('micBtn').addEventListener('click',()=>micStream?stopMic():startMic());
+
+/* ---------- chord change ---------- */
+const opt=CHN.map(n=>`<option value="${n}">${n}</option>`).join('');
+$('selA').innerHTML=opt;$('selB').innerHTML=opt;$('selA').value='C';$('selB').value='G';
+let chT=60,chC=0,chRun=false,chTimer=0;
+const pairKey=()=>[$('selA').value,$('selB').value].sort().join('-');
+function chRender(){
+  $('chA').textContent=$('selA').value;$('chB').textContent=$('selB').value;
+  $('chTime').textContent=chT;$('chCount').textContent=chC+' かい';
+  const b=S.best[pairKey()];$('chBest').textContent='さいこう きろく: '+(b!=null?b+' かい':'−');
+}
+function chReset(){clearInterval(chTimer);chRun=false;chT=60;chC=0;$('chTap').textContent='スタート';$('chTap').className='big tap';chRender()}
+$('selA').addEventListener('change',chReset);$('selB').addEventListener('change',chReset);
+$('chTap').addEventListener('click',()=>{
+  if(!chRun&&chT===60){chRun=true;$('chTap').textContent='かえた！（タップ）';$('chTap').className='big blue tap';
+    const end=Date.now()+60000;
+    chTimer=setInterval(()=>{chT=Math.max(0,Math.ceil((end-Date.now())/1000));chRender();if(chT<=10&&chT>0)pluck(880,0,0.25);
+      if(chT===0){clearInterval(chTimer);chRun=false;$('chTap').textContent='おわり！';$('chTap').className='big green tap';addSec(60);
+        const k=pairKey(),prev=S.best[k];
+        if(prev==null||chC>prev){S.best[k]=chC;save();celebrate('しんきろく！',`${$('selA').value} ⇄ ${$('selB').value} で ${chC}かい！`)}
+        else showModal('おつかれさま！',`${chC}かい できたよ。さいこうは ${prev}かい。`);chRender()}},200);
+    return}
+  if(chRun){chC++;chRender()}
+  else chReset();
+});
+$('chReset').addEventListener('click',chReset);
+chRender();
+
+/* ---------- metronome ---------- */
+let bpm=S.bpm||80,mRun=false,nextT=0,step=0,schedId=0,drawQ=[],pattern=0,progI=0;
+const STRUMS=[
+  {n:'ぜんぶ ダウン',p:'D-D-D-D-'},
+  {n:'8ビート',p:'DUDUDUDU'},
+  {n:'フォーク',p:'D-DU-UDU'},
+  {n:'ゆっくり',p:'D---D---'},
+];
+const PROGS=[['なし',[]],['G C D G',['G','C','D','G']],['C Am F G',['C','Am','Fmaj7','G']],['Em G D A',['Em','G','D','A']],['A D E A',['A','D','E','A']],['Am Em',['Am','Em']]];
+let prog=0;
+const TEMPO=[[60,'ゆっくり あるく'],[90,'あるく はやさ'],[120,'はや歩き'],[999,'はしる はやさ']];
+function bpmSet(v){bpm=Math.max(40,Math.min(160,Math.round(v)));$('bpm').textContent=bpm;$('bpmRange').value=bpm;$('bpmName').textContent=TEMPO.find(t=>bpm<t[0])[1];S.bpm=bpm;save()}
+$('bpmRange').addEventListener('input',e=>bpmSet(+e.target.value));
+$('bpmDown').addEventListener('click',()=>bpmSet(bpm-5));$('bpmUp').addEventListener('click',()=>bpmSet(bpm+5));
+$('beats').innerHTML='<i></i><i></i><i></i><i></i>';
+$('strumChips').innerHTML=STRUMS.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('');
+$('progChips').innerHTML=PROGS.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===0}" style="font-size:17px">${p[0]}</button>`).join('');
+function renderStrum(cur=-1){
+  const p=STRUMS[pattern].p,lab=['1','と','2','と','3','と','4','と'];
+  $('strum').innerHTML=[...p].map((c,i)=>`<div class="${i===cur?'now':''}">${c==='D'?'↓':c==='U'?'↑':'・'}<small>${lab[i]}</small></div>`).join('');
+}
+function renderProg(){const c=PROGS[prog][1];$('prog').innerHTML=c.length?c.map((n,i)=>`<span class="${mRun&&i===progI?'now':''}">${n}</span>`).join(''):'<span class="muted" style="font-size:16px;background:none">しんこうを えらぶと 4はくごとに コードが かわるよ</span>'}
+$('strumChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pattern=+b.dataset.i;document.querySelectorAll('#strumChips button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStrum()});
+$('progChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prog=+b.dataset.i;progI=0;document.querySelectorAll('#progChips button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderProg()});
+function click(t,acc){const c=AC,o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.9:0.5,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+0.07)}
+function scheduler(){
+  const c=AC;while(nextT<c.currentTime+0.12){
+    if(step%2===0)click(nextT,step===0);
+    const bar=Math.floor(step/8);
+    drawQ.push({t:nextT,step:step%8});
+    nextT+=60/bpm/2;step=(step+1)%8;
+  }
+}
+let lastBar=-1;
+function metroDraw(){
+  if(!mRun)return;const now=AC.currentTime;
+  while(drawQ.length&&drawQ[0].t<=now){const q=drawQ.shift();
+    document.querySelectorAll('#beats i').forEach((b,i)=>{b.classList.toggle('on',q.step%2===0&&i===q.step/2);b.classList.toggle('first',i===0)});
+    renderStrum(q.step);
+    if(q.step===0){const c=PROGS[prog][1];if(c.length){if(lastBar>=0)progI=(progI+1)%c.length;lastBar=1;renderProg()}}
+  }
+  requestAnimationFrame(metroDraw);
+}
+let metroSecT=0;
+$('metroBtn').addEventListener('click',()=>{
+  ac();
+  if(mRun){mRun=false;clearInterval(schedId);clearInterval(metroSecT);$('metroBtn').textContent='スタート';$('metroBtn').className='big';document.querySelectorAll('#beats i').forEach(b=>b.classList.remove('on'));renderStrum();renderProg();return}
+  mRun=true;step=0;drawQ=[];progI=0;lastBar=-1;nextT=AC.currentTime+0.08;schedId=setInterval(scheduler,25);scheduler();
+  $('metroBtn').textContent='ストップ';$('metroBtn').className='big red';requestAnimationFrame(metroDraw);renderProg();
+});
+bpmSet(bpm);renderStrum();renderProg();
+
+/* ---------- video (YouTube + local files) ---------- */
+let renameI=-1,player=null,ytReady=false,ytPending=null,loopA=null,loopB=null,playSec=0,kind=null,curLocal=null,curUrl=null;
+const LV=$('locVid');
+const SPEEDS=[0.5,0.75,1];
+$('ytSpeeds').innerHTML=SPEEDS.map(s=>`<button data-s="${s}" aria-pressed="${s===1}">${s===1?'ふつう':s===0.75?'すこし ゆっくり':'ゆっくり'} ${s}x</button>`).join('');
+// IndexedDB for local video files
+const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('guitarKidsVideos',1);r.onupgradeneeded=()=>r.result.createObjectStore('vids');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idb=(mode,fn)=>DB.then(db=>new Promise((res,rej)=>{const tx=db.transaction('vids',mode),st=tx.objectStore('vids');const r=fn(st);tx.oncomplete=()=>res(r&&r.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
+const vPut=(id,blob)=>idb('readwrite',st=>st.put(blob,id));
+const vGet=id=>idb('readonly',st=>st.get(id));
+const vDel=id=>idb('readwrite',st=>st.delete(id));
+// unified player controls
+const P={
+  time:()=>kind==='yt'?(player?.getCurrentTime?.()||0):kind==='local'?LV.currentTime:0,
+  seek:t=>{if(kind==='yt')player?.seekTo?.(t,true);else if(kind==='local')LV.currentTime=t},
+  rate:r=>{if(kind==='yt')player?.setPlaybackRate?.(r);else if(kind==='local')LV.playbackRate=r},
+  playing:()=>kind==='yt'?player?.getPlayerState?.()===1:kind==='local'?!LV.paused&&!LV.ended:false,
+};
+function resetCtl(){loopA=loopB=null;updLoop();document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'))}
+function ytId(u){u=u.trim();if(/^[\w-]{11}$/.test(u))return u;
+  const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null}
+function loadYTApi(){
+  if(window.YT?.Player||document.getElementById('ytapi'))return;
+  window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(ytPending)openVideo(ytPending)};
+  const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{$('ytNote').textContent='YouTubeを よみこめませんでした。インターネットに つながっているか たしかめてね。'};
+  document.head.appendChild(s);
+}
+function showLocal(on){LV.style.display=on?'block':'none';$('ytPlayer').style.visibility=on?'hidden':'visible'}
+function openVideo(id,name){
+  resetCtl();
+  if(kind==='local'){LV.pause()}
+  kind='yt';curLocal=null;showLocal(false);$('nowName').textContent=name||'';
+  if(!ytReady){ytPending=id;loadYTApi();return}
+  if(player){player.loadVideoById(id);return}
+  $('ytPlayer').innerHTML='<div id="ytInner"></div>';
+  player=new YT.Player('ytInner',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1}});
+}
+function openLocalBlob(blob,id,name){
+  resetCtl();
+  if(kind==='yt')player?.pauseVideo?.();
+  if(curUrl)URL.revokeObjectURL(curUrl);
+  curUrl=URL.createObjectURL(blob);kind='local';curLocal=id;LV.src=curUrl;LV.playbackRate=1;showLocal(true);
+  $('nowName').textContent=name||'';
+}
+async function openLocal(id,name){
+  try{const b=await vGet(id);if(!b)throw 0;openLocalBlob(b,id,name)}
+  catch(e){$('ytNote').textContent='この どうがは みつかりませんでした。もういちど えらんでね。'}
+}
+$('vidPick').addEventListener('click',()=>$('vidFile').click());
+$('vidFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const id='local-'+Date.now().toString(36);
+  const name=(f.name||'どうが').replace(/\.[^.]+$/,'');
+  openLocalBlob(f,id,name);
+  $('ytNote').textContent='ほぞん中…';
+  try{await vPut(id,f);S.videos.unshift({kind:'local',id,name});save();renderVids();$('ytNote').textContent='お気に入りに とうろくしたよ。なまえは したの らんで かえられるよ。'}
+  catch(err){$('ytNote').textContent='iPadの ようりょうが たりず、ほぞんできませんでした（いまは さいせい できます）。'}
+});
+$('ytLoad').addEventListener('click',()=>{const id=ytId($('ytUrl').value);if(!id){$('ytNote').textContent='URLが よみとれませんでした。';return}$('ytNote').textContent='';openVideo(id)});
+$('ytSpeeds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!kind)return;P.rate(+b.dataset.s);document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const tf=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function updLoop(){$('ytLoopLbl').textContent=loopA!=null?`A ${tf(loopA)}`+(loopB!=null?` 〜 B ${tf(loopB)} を くりかえし中`:' 〜 ?'):''}
+$('ytA').addEventListener('click',()=>{if(!kind)return;loopA=P.time();loopB=null;updLoop()});
+$('ytB').addEventListener('click',()=>{if(!kind||loopA==null)return;const t=P.time();if(t>loopA+0.5){loopB=t;P.seek(loopA)}updLoop()});
+$('ytLoopOff').addEventListener('click',()=>{loopA=loopB=null;updLoop()});
+$('ytBack').addEventListener('click',()=>{if(kind)P.seek(Math.max(0,P.time()-5))});
+LV.addEventListener('ended',()=>{if(loopA!=null&&loopB!=null){LV.currentTime=loopA;LV.play()}});
+setInterval(()=>{if(!kind||!P.playing())return;
+  if(loopA!=null&&loopB!=null&&P.time()>=loopB)P.seek(loopA);
+  playSec+=0.25;if(playSec>=1){playSec-=1;if(!running)addSec(1)}},250);
+function renderVids(){$('ytList').innerHTML=S.videos.length?S.videos.map((v,i)=>`<div><button data-o="${i}">${v.kind==='local'?'<span class="muted">iPad </span>':'<span class="muted">YouTube </span>'}${esc(v.name)}</button><button class="del" data-r="${i}" aria-label="なまえを かえる">✎</button><button class="del" data-d="${i}" aria-label="けす">×</button></div>`).join(''):'<p class="muted" style="margin:0">まだ ないよ。iPadの どうがを えらぶか、YouTubeを ひらいて ほぞんしよう。</p>'}
+$('ytSave').addEventListener('click',()=>{
+  const nm=$('ytName').value.trim();
+  if(renameI>=0&&S.videos[renameI]){if(nm){S.videos[renameI].name=nm;if(S.videos[renameI].id===curLocal)$('nowName').textContent=nm;save();renderVids()}renameI=-1;$('ytName').value='';$('ytNote').textContent='';return}
+  if(kind==='local'&&curLocal){const v=S.videos.find(x=>x.id===curLocal);if(v&&nm){v.name=nm;save();renderVids();$('nowName').textContent=nm;$('ytName').value=''}return}
+  let id=player?.getVideoData?.().video_id||ytId($('ytUrl').value);if(!id){$('ytNote').textContent='さきに どうがを ひらいてね。';return}
+  const name=nm||player?.getVideoData?.().title||id;S.videos.unshift({kind:'yt',id,name});save();renderVids();$('ytName').value=''});
+$('ytList').addEventListener('click',e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]'),r=e.target.closest('[data-r]');
+  if(o){const v=S.videos[+o.dataset.o];$('ytNote').textContent='';
+    if(v.kind==='local')openLocal(v.id,v.name);else{$('ytUrl').value='https://youtu.be/'+v.id;openVideo(v.id,v.name)}}
+  if(r){const v=S.videos[+r.dataset.r];$('ytName').value=v.name;$('ytName').focus();renameI=+r.dataset.r;$('ytNote').textContent='なまえを かえて「ほぞん」を おしてね。'}
+  if(d){const v=S.videos[+d.dataset.d];S.videos.splice(+d.dataset.d,1);save();renderVids();if(v.kind==='local')vDel(v.id).catch(()=>{})}});
+renderVids();
+/* ---------- boot ---------- */
+renderTimer();renderCal();renderStreak();go(location.hash.slice(1)||'home');
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderTimer();renderCal();renderStreak()}});
+}
+</script>
+</body>
+</html>
