@@ -115,6 +115,17 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 .tport{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
 .tport .pill{background:var(--blue);color:#fff}
 .vlist{overflow:auto;min-height:0}
+.ytabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-top:4px}
+.ytabs button{background:none;border-radius:10px;min-height:40px;font-weight:800;font-size:15px;color:var(--sub)}
+.ytabs button[aria-pressed=true]{background:var(--card);color:var(--main);box-shadow:0 1px 3px #0002}
+.ypane{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.ypane[hidden]{display:none}
+.ypane .vlist{flex:1}
+.mkrow button.vplay{min-height:48px}
+.recrow{display:flex;gap:6px;align-items:center;background:var(--bg);border-radius:14px;padding:6px}
+.recrow .info{flex:1;font-size:13px;font-weight:800;overflow:hidden}
+.recrow .info small{display:block;font-weight:500;color:var(--sub)}
+.recrow .pill{min-height:44px;padding:4px 10px;font-size:14px}
 @media (min-width:700px){
  #v-yt.on .ylay{height:var(--avail,calc(100dvh - 170px))}
  .ylay{grid-template-rows:auto auto minmax(0,1fr)}
@@ -338,8 +349,19 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
     </div>
     <div class="crow"><h3>はやさ</h3><div class="chips sp3" id="ytSpeeds"></div></div>
     <div class="crow"><h3>くりかえし</h3><div class="row"><button class="pill" id="ytA">A ここから</button><button class="pill" id="ytB">B ここまで</button><button class="pill" id="ytLoopOff">オフ</button><span class="muted" id="ytLoopLbl"></span></div></div>
-    <h3>どうがリスト（さいきん みた じゅん・タップで さいせい）</h3>
-    <div class="vlist" id="ytList"></div>
+    <div class="ytabs" id="ytabs"><button data-t="list" aria-pressed="true">どうがリスト</button><button data-t="marks" aria-pressed="false">しるし</button><button data-t="rec" aria-pressed="false">ろくおん</button></div>
+    <div class="ypane" id="pane-list"><span class="muted" style="font-size:13px">さいきん みた じゅん・タップで さいせい</span><div class="vlist" id="ytList"></div></div>
+    <div class="ypane" id="pane-marks" hidden>
+      <button class="pill" id="mkAdd" style="background:var(--main);color:#fff">＋ いまの ところに しるし</button>
+      <div id="mkForm" hidden><div class="chips" id="mkPresets" style="margin-bottom:6px"></div><div class="row" style="flex-wrap:nowrap"><input id="mkName" aria-label="しるしの なまえ" style="flex:1"><button class="del ok" id="mkOk">OK</button><button class="del" id="mkCancel" aria-label="やめる">×</button></div></div>
+      <div class="vlist" id="mkList"></div>
+    </div>
+    <div class="ypane" id="pane-rec" hidden>
+      <button class="big red" id="recBtn" style="min-height:56px;font-size:19px">● ろくおん スタート</button>
+      <span class="muted" style="font-size:13px">ひいた あとで きいて、おてほんと くらべよう</span>
+      <div class="vlist" id="recList"></div>
+      <audio id="recAudio" hidden></audio>
+    </div>
     <p class="muted" id="ytNote" style="margin:4px 0 0"></p>
   </div>
  </div>
@@ -681,11 +703,12 @@ const LV=$('locVid');
 const SPEEDS=[0.5,0.75,1];
 $('ytSpeeds').innerHTML=SPEEDS.map(s=>`<button data-s="${s}" aria-pressed="${s===1}">${s===1?'ふつう':s===0.75?'すこし':'ゆっくり'} ${s}</button>`).join('');
 // IndexedDB for local video files
-const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('guitarKidsVideos',1);r.onupgradeneeded=()=>r.result.createObjectStore('vids');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
-const idb=(mode,fn)=>DB.then(db=>new Promise((res,rej)=>{const tx=db.transaction('vids',mode),st=tx.objectStore('vids');const r=fn(st);tx.oncomplete=()=>res(r&&r.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
+const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('guitarKidsVideos',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of ['vids','recs'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idb=(mode,fn,store='vids')=>DB.then(db=>new Promise((res,rej)=>{const tx=db.transaction(store,mode),st=tx.objectStore(store);const r=fn(st);tx.oncomplete=()=>res(r&&r.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
 const vPut=(id,blob)=>idb('readwrite',st=>st.put(blob,id));
 const vGet=id=>idb('readonly',st=>st.get(id));
 const vDel=id=>idb('readwrite',st=>st.delete(id));
+const rPut=(id,b)=>idb('readwrite',st=>st.put(b,id),'recs'),rGet=id=>idb('readonly',st=>st.get(id),'recs'),rDel=id=>idb('readwrite',st=>st.delete(id),'recs');
 // unified player controls
 const P={
   time:()=>kind==='yt'?(player?.getCurrentTime?.()||0):kind==='local'?LV.currentTime:0,
@@ -765,7 +788,7 @@ setInterval(()=>{if(!kind||!P.playing())return;
 const curId=()=>kind==='local'?curLocal:kind==='yt'?(player?.getVideoData?.().video_id||ytPending||null):null;
 let delAsk=-1,editI=-1;
 function renderVids(){
-  const cid=curId();
+  const cid=curId();if(typeof renderMarks==='function')renderMarks();
   $('ytList').innerHTML=S.videos.length?S.videos.map((v,i)=>{
     const now=v.id===cid;
     if(i===editI)return `<div class="vrow edit"><input id="vEdit" value="${esc(v.name)}" aria-label="なまえ"><button class="del ok" data-sv="${i}">OK</button></div>`;
@@ -785,9 +808,75 @@ $('ytList').addEventListener('click',e=>{const o=e.target.closest('[data-o]'),d=
     setTimeout(renderVids,50);return}
   if(r){editI=+r.dataset.r;delAsk=-1;renderVids();return}
   if(d){const i=+d.dataset.d;if(delAsk!==i){delAsk=i;renderVids();setTimeout(()=>{if(delAsk===i){delAsk=-1;renderVids()}},3000);return}
-    const v=S.videos[i];S.videos.splice(i,1);delAsk=-1;save();renderVids();if(v.kind==='local')vDel(v.id).catch(()=>{})}});
+    const v=S.videos[i];S.videos.splice(i,1);if(S.marks)delete S.marks[v.id];delAsk=-1;save();renderVids();if(v.kind==='local')vDel(v.id).catch(()=>{})}});
 renderVids();
 
+
+// ---- tabs under the player: list / bookmarks / recordings
+$('ytabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
+  document.querySelectorAll('#ytabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  for(const t of ['list','marks','rec'])$('pane-'+t).hidden=t!==b.dataset.t;
+  if(b.dataset.t==='marks')renderMarks();if(b.dataset.t==='rec')renderRecs()});
+// ---- bookmarks (しるし): per video, tap to jump
+S.marks=S.marks||{};let mkT=0;
+const MK_PRESETS=['イントロ','サビ','ここが むずかしい','ソロ','おわり'];
+$('mkPresets').innerHTML=MK_PRESETS.map(n=>`<button data-p="${n}" style="min-height:40px;font-size:14px;padding:4px 10px">${n}</button>`).join('');
+function renderMarks(){
+  const id=curId(),L=(id&&S.marks[id])||[];
+  $('mkAdd').disabled=!kind;$('mkAdd').style.opacity=kind?1:.5;
+  $('mkList').innerHTML=!kind?'<p class="muted" style="margin:0">さきに どうがを ひらいてね</p>':L.length?L.map((m,i)=>`<div class="vrow mkrow"><button class="vplay" data-j="${i}"><span class="vic" style="font-size:13px;width:52px;border-radius:12px">${tf(m.t)}</span><span class="vtx">${esc(m.name)}</span></button><button class="del" data-mx="${i}" aria-label="けす">×</button></div>`).join(''):'<p class="muted" style="margin:0">「サビ」や「むずかしい ところ」に しるしを つけると、タップで すぐ とべるよ</p>';
+}
+$('mkAdd').addEventListener('click',()=>{if(!kind)return;mkT=P.time();const n=((S.marks[curId()]||[]).length)+1;$('mkName').value='しるし '+n;$('mkForm').hidden=false;$('mkName').focus();$('mkName').select?.()});
+$('mkPresets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){$('mkName').value=b.dataset.p;addMark()}});
+function addMark(){const id=curId();if(!id)return;const nm=$('mkName').value.trim()||'しるし';const L=S.marks[id]=S.marks[id]||[];L.push({t:Math.max(0,mkT),name:nm.slice(0,30)});L.sort((a,b)=>a.t-b.t);save();$('mkForm').hidden=true;renderMarks()}
+$('mkOk').addEventListener('click',addMark);$('mkCancel').addEventListener('click',()=>{$('mkForm').hidden=true});
+$('mkName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMark()}});
+let mkDelAsk=-1;
+$('mkList').addEventListener('click',e=>{const j=e.target.closest('[data-j]'),x=e.target.closest('[data-mx]');const L=S.marks[curId()]||[];
+  if(j){const m=L[+j.dataset.j];if(m){P.seek(m.t);if(!P.playing())P.toggle()}}
+  if(x){const i=+x.dataset.mx;if(mkDelAsk!==i){mkDelAsk=i;x.textContent='けす？';x.classList.add('ask');setTimeout(()=>{mkDelAsk=-1;renderMarks()},3000);return}
+    L.splice(i,1);mkDelAsk=-1;save();renderMarks()}});
+renderMarks();
+// ---- recording (ろくおん): record yourself, play back, compare with the video at the same spot
+S.recs=S.recs||[];let recR=null,recStream=null,recChunks=[],recT0=0,recTick=0,recInfo=null;
+const RA=$('recAudio');let recUrl=null;
+function recLabel(){const sec=Math.floor((Date.now()-recT0)/1000);$('recBtn').textContent=`■ ストップ（${tf(sec)}）`;if(sec>=180)stopRec()}
+async function startRec(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('ytNote').textContent='この ブラウザでは ろくおん できません';return}
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){$('ytNote').textContent='マイクが つかえませんでした。せっていで マイクを ゆるしてね。';return}
+  const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported?.(t));
+  recR=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined);recChunks=[];
+  const v=S.videos.find(x=>x.id===curId());
+  recInfo={id:'rec-'+Date.now().toString(36),vid:kind?curId():null,vname:v?v.name:'',start:kind?P.time():0,at:Date.now()};
+  recR.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  recR.onstop=async()=>{recStream.getTracks().forEach(t=>t.stop());recStream=null;clearInterval(recTick);
+    const blob=new Blob(recChunks,{type:recR.mimeType||mt||'audio/mp4'});recInfo.dur=Math.round((Date.now()-recT0)/1000);recR=null;
+    $('recBtn').textContent='● ろくおん スタート';$('recBtn').className='big red';
+    try{await rPut(recInfo.id,blob);S.recs.unshift(recInfo);
+      while(S.recs.length>10){const o=S.recs.pop();rDel(o.id).catch(()=>{})}save()}catch(e){$('ytNote').textContent='ほぞん できませんでした'}
+    renderRecs();playRec(S.recs[0]?.id)};
+  recR.start(1000);recT0=Date.now();recTick=setInterval(recLabel,250);recLabel();$('recBtn').className='big';mark('yt');
+}
+function stopRec(){if(recR&&recR.state!=='inactive')recR.stop()}
+$('recBtn').addEventListener('click',()=>recR?stopRec():startRec());
+async function playRec(id){if(!id)return;try{const b=await rGet(id);if(!b)return;if(kind&&P.playing())P.toggle();if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(b);RA.src=recUrl;ac();await RA.play()}catch(e){}}
+function playModel(r){if(!r.vid)return;RA.pause();
+  const go=()=>{P.seek(r.start);if(!P.playing())P.toggle()};
+  if(curId()===r.vid){go();return}
+  const v=S.videos.find(x=>x.id===r.vid);if(!v){$('ytNote').textContent='その どうがは もう ありません';return}
+  if(v.kind==='local')openLocal(v.id,v.name,false).then(()=>setTimeout(go,300));else{openVideo(v.id,v.name);setTimeout(go,1500)}}
+function renderRecs(){
+  $('recList').innerHTML=S.recs.length?S.recs.map((r,i)=>{const d=new Date(r.at);return `<div class="recrow"><span class="info">${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}（${tf(r.dur||0)}）<small>${r.vname?esc(r.vname)+' '+tf(r.start)+'〜':'どうが なし'}</small></span><button class="pill" data-rp="${i}" style="background:var(--green);color:#fff">▶ じぶん</button>${r.vid?`<button class="pill" data-rm="${i}" style="background:var(--blue);color:#fff">▶ おてほん</button>`:''}<button class="del" data-rx="${i}" aria-label="けす">×</button></div>`}).join('')
+  :'<p class="muted" style="margin:0">まだ ろくおんは ないよ。どうがに あわせて ひいて ろくおん してみよう</p>'}
+let recDelAsk=-1;
+$('recList').addEventListener('click',e=>{const a=e.target.closest('[data-rp]'),m=e.target.closest('[data-rm]'),x=e.target.closest('[data-rx]');
+  if(a)playRec(S.recs[+a.dataset.rp].id);
+  if(m)playModel(S.recs[+m.dataset.rm]);
+  if(x){const i=+x.dataset.rx;if(recDelAsk!==i){recDelAsk=i;x.textContent='けす？';x.classList.add('ask');setTimeout(()=>{recDelAsk=-1;renderRecs()},3000);return}
+    const o=S.recs.splice(i,1)[0];recDelAsk=-1;save();rDel(o.id).catch(()=>{});renderRecs()}});
+LV.addEventListener('play',()=>RA.pause());
+renderRecs();
 // volume: local video through Web Audio gain (iPad ignores video.volume); YouTube via setVolume
 const VOL={v:typeof S.vol==='number'?S.vol:1,gain:null,
   get(){return this.v},
