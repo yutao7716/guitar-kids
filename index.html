@@ -97,7 +97,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 /* youtube */
 .ytwrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:20px;overflow:hidden}
 .ytwrap>div,.ytwrap iframe{position:absolute;inset:0;width:100%;height:100%}
-#swipe{position:absolute;left:0;right:0;top:0;bottom:56px;z-index:2;touch-action:pan-y;display:none}
+#swipe{position:absolute;left:0;right:0;top:0;bottom:56px;z-index:2;touch-action:none;display:none}
 #swipeLbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#000b;color:#fff;font-weight:800;font-size:28px;padding:12px 22px;border-radius:18px;display:none;pointer-events:none;white-space:nowrap;text-align:center;line-height:1.3}
 #swipeLbl small{display:block;font-size:18px;opacity:.85}
 .ylay{display:grid;gap:12px;grid-template-areas:"src" "vid" "ctl"}
@@ -328,7 +328,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
   </div>
   <div class="card yvid">
     <div class="ytwrap"><div id="ytPlayer"><div class="ytempty">どうがを えらぶか、YouTubeの URLを いれてね</div></div><video id="locVid" playsinline controls style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video><div id="swipe" aria-hidden="true"></div><div id="swipeLbl"></div></div>
-    <div class="row" style="justify-content:space-between;margin-top:6px"><b id="nowName"></b><span class="muted">ひだり・みぎに なぞると もどる・すすむ／タップで とめる</span></div>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><b id="nowName"></b><span class="muted">←→ なぞると もどる・すすむ／↑↓ で おとの おおきさ／タップで とめる</span></div>
   </div>
   <div class="card yctl">
     <div class="tport">
@@ -714,13 +714,13 @@ function openVideo(id,name){
   if(!ytReady){ytPending=id;loadYTApi();return}
   if(player){player.loadVideoById(id);return}
   $('ytPlayer').innerHTML='<div id="ytInner"></div>';
-  player=new YT.Player('ytInner',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1},events:{onReady:e=>{try{e.target.playVideo()}catch(_){}renderVids()}}});
+  player=new YT.Player('ytInner',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1},events:{onReady:e=>{try{e.target.playVideo()}catch(_){}VOL.apply();renderVids()}}});
 }
 function openLocalBlob(blob,id,name){
   resetCtl();
   if(kind==='yt')player?.pauseVideo?.();
   if(curUrl)URL.revokeObjectURL(curUrl);
-  curUrl=URL.createObjectURL(blob);kind='local';curLocal=id;useVid(id);LV.src=curUrl;LV.playbackRate=1;showLocal(true);
+  curUrl=URL.createObjectURL(blob);kind='local';curLocal=id;useVid(id);VOL.ensure();LV.src=curUrl;LV.playbackRate=1;showLocal(true);
   $('nowName').textContent=name||'';
 }
 async function openLocal(id,name,play){
@@ -788,19 +788,30 @@ $('ytList').addEventListener('click',e=>{const o=e.target.closest('[data-o]'),d=
     const v=S.videos[i];S.videos.splice(i,1);delAsk=-1;save();renderVids();if(v.kind==='local')vDel(v.id).catch(()=>{})}});
 renderVids();
 
+// volume: local video through Web Audio gain (iPad ignores video.volume); YouTube via setVolume
+const VOL={v:typeof S.vol==='number'?S.vol:1,gain:null,
+  get(){return this.v},
+  ytLimited(){return kind==='yt'&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document},
+  ensure(){if(this.gain)return;try{const c=ac();const src=c.createMediaElementSource(LV);this.gain=c.createGain();src.connect(this.gain).connect(c.destination);this.apply()}catch(e){}},
+  apply(){if(this.gain)this.gain.gain.value=this.v;else LV.volume=this.v;if(kind==='yt'&&player?.setVolume){player.setVolume(Math.round(this.v*100));if(this.v>0)player.unMute?.()}},
+  set(x){this.v=Math.max(0,Math.min(1,x));S.vol=this.v;this.apply();clearTimeout(this.t);this.t=setTimeout(save,400);return this.v}};
+LV.addEventListener('play',()=>{VOL.ensure();ac()});
 // swipe seek on the video area: drag left = back, right = forward (amount by distance); tap = play/pause
 {
-  const sw=$('swipe'),lbl=$('swipeLbl');let sx=0,sy=0,st=0,drag=false,delta=0,pid=null;
+  const sw=$('swipe'),lbl=$('swipeLbl');let sx=0,sy=0,st=0,drag=false,delta=0,pid=null,vmode=false,sv=1;
   setInterval(()=>{sw.style.display=kind?'block':'none'},400);
   const secsFor=dx=>{const w=sw.clientWidth||600,du=P.dur(),span=Math.max(30,Math.min(120,du||120)),r=dx/w;return Math.round(Math.sign(r)*Math.pow(Math.abs(r),1.3)*span)};
   const target=()=>{const du=P.dur();let to=Math.max(0,st+delta);if(du)to=Math.min(du-0.5,to);return to};
-  sw.addEventListener('pointerdown',e=>{if(!kind)return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;st=P.time();drag=false;delta=0});
+  sw.addEventListener('pointerdown',e=>{if(!kind)return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;st=P.time();drag=false;vmode=false;delta=0;sv=VOL.get()});
   sw.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;
-    if(!drag&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){drag=true;try{sw.setPointerCapture(pid)}catch(_){}}
-    if(!drag)return;e.preventDefault();delta=secsFor(dx);const du=P.dur();
+    if(!drag&&Math.max(Math.abs(dx),Math.abs(dy))>12){drag=true;vmode=Math.abs(dy)>Math.abs(dx);try{sw.setPointerCapture(pid)}catch(_){}}
+    if(!drag)return;e.preventDefault();
+    if(vmode){const v=VOL.set(sv-dy/(sw.clientHeight||300)*1.2),pc=Math.round(v*100);
+      lbl.innerHTML=`おと ${pc}%<small><span style="display:inline-block;width:160px;height:10px;border-radius:5px;background:#fff4;vertical-align:middle"><span style="display:block;height:100%;width:${pc}%;border-radius:5px;background:#22b573"></span></span></small>`+(VOL.ytLimited()?'<small>YouTubeは iPadの おとボタンで</small>':'');lbl.style.display='block';return}
+    delta=secsFor(dx);const du=P.dur();
     lbl.innerHTML=(delta>=0?'▶▶ +':'◀◀ ')+delta+'びょう<small>'+tf(target())+(du?' / '+tf(du):'')+'</small>';lbl.style.display='block'});
   const end=e=>{if(e.pointerId!==pid)return;pid=null;lbl.style.display='none';
-    if(drag){if(delta)P.seek(target())}else if(e.type==='pointerup')P.toggle();drag=false};
+    if(drag){if(!vmode&&delta)P.seek(target())}else if(e.type==='pointerup')P.toggle();drag=false};
   sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',end);
 }
 // fit the video screen into one iPad screen
