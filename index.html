@@ -115,7 +115,6 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 .tport{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
 .tport .pill{background:var(--blue);color:#fff}
 .vlist{overflow:auto;min-height:0}
-.vlist div{padding:2px 2px 2px 12px}
 @media (min-width:700px){
  #v-yt.on .ylay{height:var(--avail,calc(100dvh - 170px))}
  .ylay{grid-template-rows:auto auto minmax(0,1fr)}
@@ -128,9 +127,19 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 }
 @media (max-width:699px){.ysrc{flex-wrap:wrap}.ysrc .big{flex:1}}
 .ytempty{color:#fff;display:grid;place-items:center;text-align:center;padding:20px}
-.vlist{display:grid;gap:8px}
-.vlist div{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px}
-.vlist div button:first-child{flex:1;text-align:left;background:none;font-weight:800;min-height:48px}
+.vlist{display:grid;gap:8px;align-content:start}
+.vrow.now .del:not(.ask){background:#ffffff33;color:#fff}
+.vrow{display:flex;gap:6px;align-items:center;background:var(--bg);border-radius:16px;padding:4px}
+.vrow.now{background:var(--green);color:#fff}
+.vrow.now small{color:#e8fff3}
+.vplay{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:none;font-weight:800;min-height:56px;padding:4px 8px}
+.vic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:18px}
+.vrow.now .vic{background:#fff;color:var(--green)}
+.vtx{overflow:hidden;text-overflow:ellipsis}
+.vtx small{display:block;font-size:12px;font-weight:500;color:var(--sub)}
+.del.ask{background:var(--red);color:#fff;min-width:64px}
+.del.ok{background:var(--green);color:#fff;min-width:64px}
+.vrow.edit input{flex:1}
 .del{background:var(--main2);border-radius:12px;min-width:48px;min-height:48px}
 .modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:20;padding:20px}
 .modal.on{display:grid}
@@ -283,8 +292,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
     </div>
     <div class="crow"><h3>はやさ</h3><div class="chips sp3" id="ytSpeeds"></div></div>
     <div class="crow"><h3>くりかえし</h3><div class="row"><button class="pill" id="ytA">A ここから</button><button class="pill" id="ytB">B ここまで</button><button class="pill" id="ytLoopOff">オフ</button><span class="muted" id="ytLoopLbl"></span></div></div>
-    <h3>お気に入り</h3>
-    <div class="row" style="flex-wrap:nowrap"><input id="ytName" placeholder="なまえ（れい: きらきらぼし）" style="flex:1"><button class="pill" id="ytSave">ほぞん</button></div>
+    <h3>どうがリスト（タップで すぐ さいせい）</h3>
     <div class="vlist" id="ytList"></div>
     <p class="muted" id="ytNote" style="margin:4px 0 0"></p>
   </div>
@@ -643,7 +651,7 @@ function openVideo(id,name){
   if(!ytReady){ytPending=id;loadYTApi();return}
   if(player){player.loadVideoById(id);return}
   $('ytPlayer').innerHTML='<div id="ytInner"></div>';
-  player=new YT.Player('ytInner',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1}});
+  player=new YT.Player('ytInner',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1},events:{onReady:e=>{try{e.target.playVideo()}catch(_){}renderVids()}}});
 }
 function openLocalBlob(blob,id,name){
   resetCtl();
@@ -652,8 +660,8 @@ function openLocalBlob(blob,id,name){
   curUrl=URL.createObjectURL(blob);kind='local';curLocal=id;LV.src=curUrl;LV.playbackRate=1;showLocal(true);
   $('nowName').textContent=name||'';
 }
-async function openLocal(id,name){
-  try{const b=await vGet(id);if(!b)throw 0;openLocalBlob(b,id,name)}
+async function openLocal(id,name,play){
+  try{const b=await vGet(id);if(!b)throw 0;openLocalBlob(b,id,name);if(play)LV.play().catch(()=>{$('ytNote').textContent='▶ を おしてね。'})}
   catch(e){$('ytNote').textContent='この どうがは みつかりませんでした。もういちど えらんでね。'}
 }
 $('vidPick').addEventListener('click',()=>$('vidFile').click());
@@ -663,10 +671,10 @@ $('vidFile').addEventListener('change',async e=>{
   const name=(f.name||'どうが').replace(/\.[^.]+$/,'');
   openLocalBlob(f,id,name);
   $('ytNote').textContent='ほぞん中…';
-  try{await vPut(id,f);S.videos.unshift({kind:'local',id,name});save();renderVids();$('ytNote').textContent='お気に入りに とうろくしたよ。なまえは したの らんで かえられるよ。'}
+  try{await vPut(id,f);S.videos.unshift({kind:'local',id,name});save();renderVids();$('ytNote').textContent='リストに とうろくしたよ。✎ で なまえを かえられるよ。'}
   catch(err){$('ytNote').textContent='iPadの ようりょうが たりず、ほぞんできませんでした（いまは さいせい できます）。'}
 });
-$('ytLoad').addEventListener('click',()=>{const id=ytId($('ytUrl').value);if(!id){$('ytNote').textContent='URLが よみとれませんでした。';return}$('ytNote').textContent='';openVideo(id)});
+$('ytLoad').addEventListener('click',()=>{const id=ytId($('ytUrl').value);if(!id){$('ytNote').textContent='URLが よみとれませんでした。';return}$('ytNote').textContent='';const v=addYT(id);openVideo(id,v.name);$('ytUrl').value='';renderVids()});
 $('ytSpeeds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!kind)return;P.rate(+b.dataset.s);document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 const tf=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function updLoop(){$('ytLoopLbl').textContent=loopA!=null?`A ${tf(loopA)}`+(loopB!=null?` 〜 B ${tf(loopB)} を くりかえし中`:' 〜 ?'):''}
@@ -691,18 +699,30 @@ LV.addEventListener('ended',()=>{if(loopA!=null&&loopB!=null){LV.currentTime=loo
 setInterval(()=>{if(!kind||!P.playing())return;
   if(loopA!=null&&loopB!=null&&P.time()>=loopB)P.seek(loopA);
   playSec+=0.25;if(playSec>=1){playSec-=1;if(!running)addSec(1)}},250);
-function renderVids(){$('ytList').innerHTML=S.videos.length?S.videos.map((v,i)=>`<div><button data-o="${i}">${v.kind==='local'?'<span class="muted">iPad </span>':'<span class="muted">YouTube </span>'}${esc(v.name)}</button><button class="del" data-r="${i}" aria-label="なまえを かえる">✎</button><button class="del" data-d="${i}" aria-label="けす">×</button></div>`).join(''):'<p class="muted" style="margin:0">まだ ないよ。iPadの どうがを えらぶか、YouTubeを ひらいて ほぞんしよう。</p>'}
-$('ytSave').addEventListener('click',()=>{
-  const nm=$('ytName').value.trim();
-  if(renameI>=0&&S.videos[renameI]){if(nm){S.videos[renameI].name=nm;if(S.videos[renameI].id===curLocal)$('nowName').textContent=nm;save();renderVids()}renameI=-1;$('ytName').value='';$('ytNote').textContent='';return}
-  if(kind==='local'&&curLocal){const v=S.videos.find(x=>x.id===curLocal);if(v&&nm){v.name=nm;save();renderVids();$('nowName').textContent=nm;$('ytName').value=''}return}
-  let id=player?.getVideoData?.().video_id||ytId($('ytUrl').value);if(!id){$('ytNote').textContent='さきに どうがを ひらいてね。';return}
-  const name=nm||player?.getVideoData?.().title||id;S.videos.unshift({kind:'yt',id,name});save();renderVids();$('ytName').value=''});
-$('ytList').addEventListener('click',e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]'),r=e.target.closest('[data-r]');
-  if(o){const v=S.videos[+o.dataset.o];$('ytNote').textContent='';
-    if(v.kind==='local')openLocal(v.id,v.name);else{$('ytUrl').value='https://youtu.be/'+v.id;openVideo(v.id,v.name)}}
-  if(r){const v=S.videos[+r.dataset.r];$('ytName').value=v.name;$('ytName').focus();renameI=+r.dataset.r;$('ytNote').textContent='なまえを かえて「ほぞん」を おしてね。'}
-  if(d){const v=S.videos[+d.dataset.d];S.videos.splice(+d.dataset.d,1);save();renderVids();if(v.kind==='local')vDel(v.id).catch(()=>{})}});
+const curId=()=>kind==='local'?curLocal:kind==='yt'?(player?.getVideoData?.().video_id||ytPending||null):null;
+let delAsk=-1,editI=-1;
+function renderVids(){
+  const cid=curId();
+  $('ytList').innerHTML=S.videos.length?S.videos.map((v,i)=>{
+    const now=v.id===cid;
+    if(i===editI)return `<div class="vrow edit"><input id="vEdit" value="${esc(v.name)}" aria-label="なまえ"><button class="del ok" data-sv="${i}">OK</button></div>`;
+    return `<div class="vrow${now?' now':''}"><button class="vplay" data-o="${i}"><span class="vic">${now?'♪':'▶'}</span><span class="vtx">${esc(v.name)}<small>${v.kind==='local'?'iPad':'YouTube'}</small></span></button><button class="del" data-r="${i}" aria-label="なまえを かえる">✎</button><button class="del${delAsk===i?' ask':''}" data-d="${i}" aria-label="けす">${delAsk===i?'けす？':'×'}</button></div>`}).join('')
+    :'<p class="muted" style="margin:0">まだ ないよ。うえの「iPadの どうがを えらぶ」か、YouTubeの URLで ひらくと ここに ならぶよ。</p>';
+  if(editI>=0){const el=$('vEdit');if(el){el.focus();el.select?.();el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveEdit()}if(e.key==='Escape'){editI=-1;renderVids()}})}}
+}
+function saveEdit(){const el=$('vEdit');if(el&&S.videos[editI]){const nm=el.value.trim();if(nm){S.videos[editI].name=nm;if(S.videos[editI].id===curId())$('nowName').textContent=nm;save()}}editI=-1;renderVids()}
+function addYT(id){let v=S.videos.find(x=>x.kind==='yt'&&x.id===id);if(!v){v={kind:'yt',id,name:'YouTube どうが'};S.videos.unshift(v);save()}return v}
+// fill in YouTube titles once known
+setInterval(()=>{if(kind!=='yt'||!player?.getVideoData)return;const d=player.getVideoData();if(!d?.video_id||!d.title)return;
+  const v=S.videos.find(x=>x.kind==='yt'&&x.id===d.video_id);if(v&&v.name==='YouTube どうが'){v.name=d.title;save();renderVids();$('nowName').textContent=d.title}},1000);
+$('ytList').addEventListener('click',e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]'),r=e.target.closest('[data-r]'),sv=e.target.closest('[data-sv]');
+  if(sv){saveEdit();return}
+  if(o){const v=S.videos[+o.dataset.o];$('ytNote').textContent='';delAsk=-1;
+    if(v.kind==='local')openLocal(v.id,v.name,true);else{$('ytUrl').value='';openVideo(v.id,v.name)}
+    setTimeout(renderVids,50);return}
+  if(r){editI=+r.dataset.r;delAsk=-1;renderVids();return}
+  if(d){const i=+d.dataset.d;if(delAsk!==i){delAsk=i;renderVids();setTimeout(()=>{if(delAsk===i){delAsk=-1;renderVids()}},3000);return}
+    const v=S.videos[i];S.videos.splice(i,1);delAsk=-1;save();renderVids();if(v.kind==='local')vDel(v.id).catch(()=>{})}});
 renderVids();
 
 // swipe seek on the video area: drag left = back, right = forward (amount by distance); tap = play/pause
