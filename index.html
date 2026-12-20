@@ -338,7 +338,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
     </div>
     <div class="crow"><h3>はやさ</h3><div class="chips sp3" id="ytSpeeds"></div></div>
     <div class="crow"><h3>くりかえし</h3><div class="row"><button class="pill" id="ytA">A ここから</button><button class="pill" id="ytB">B ここまで</button><button class="pill" id="ytLoopOff">オフ</button><span class="muted" id="ytLoopLbl"></span></div></div>
-    <h3>どうがリスト（タップで すぐ さいせい）</h3>
+    <h3>どうがリスト（さいきん みた じゅん・タップで さいせい）</h3>
     <div class="vlist" id="ytList"></div>
     <p class="muted" id="ytNote" style="margin:4px 0 0"></p>
   </div>
@@ -706,8 +706,9 @@ function loadYTApi(){
   document.head.appendChild(s);
 }
 function showLocal(on){LV.style.display=on?'block':'none';$('ytPlayer').style.visibility=on?'hidden':'visible'}
+function useVid(id){const i=S.videos.findIndex(v=>v.id===id);if(i>0){const[v]=S.videos.splice(i,1);S.videos.unshift(v)}if(i>=0){S.videos[0].used=Date.now();save();if(typeof renderVids==='function'){renderVids();$('ytList').scrollTop=0}}}
 function openVideo(id,name){
-  resetCtl();
+  resetCtl();useVid(id);
   if(kind==='local'){LV.pause()}
   kind='yt';curLocal=null;showLocal(false);$('nowName').textContent=name||'';
   if(!ytReady){ytPending=id;loadYTApi();return}
@@ -719,7 +720,7 @@ function openLocalBlob(blob,id,name){
   resetCtl();
   if(kind==='yt')player?.pauseVideo?.();
   if(curUrl)URL.revokeObjectURL(curUrl);
-  curUrl=URL.createObjectURL(blob);kind='local';curLocal=id;LV.src=curUrl;LV.playbackRate=1;showLocal(true);
+  curUrl=URL.createObjectURL(blob);kind='local';curLocal=id;useVid(id);LV.src=curUrl;LV.playbackRate=1;showLocal(true);
   $('nowName').textContent=name||'';
 }
 async function openLocal(id,name,play){
