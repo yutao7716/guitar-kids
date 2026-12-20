@@ -27,14 +27,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 input,select{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:48px;-webkit-user-select:text;user-select:text}
 h1,h2,h3{margin:0;line-height:1.1;font-weight:800}
 .app{display:flex;flex-direction:column;min-height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px 6px}
-header h1{font-size:30px;color:var(--main)}
-header .streak{margin-left:auto;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:800}
-main{flex:1;padding:8px 20px 120px;max-width:1100px;width:100%;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;padding:4px 16px 2px}
+header h1{font-size:20px;color:var(--main)}
+header .streak{margin-left:auto;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:1px 12px;font-weight:800;font-size:14px}
+main{flex:1;padding:4px 16px 70px;max-width:1100px;width:100%;margin:0 auto}
 @media (min-width:700px){main:has(#v-yt.on){padding-bottom:0;max-width:1400px}}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--card);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{background:none;border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:800;color:var(--sub);min-height:60px}
-nav button svg{width:30px;height:30px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--card);border-top:2px solid var(--line);padding:2px 8px calc(2px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border-radius:12px;padding:3px 2px;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--sub);min-height:44px}
+nav button svg{width:22px;height:22px;flex:none}
 nav button[aria-current=true]{background:var(--main2);color:var(--main)}
 section.view{display:none}section.view.on{display:block}
 .card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px;margin-bottom:16px}
@@ -59,7 +59,7 @@ section.view{display:none}section.view.on{display:block}
 .cal span.some{background:var(--main2)}
 .cal svg{position:absolute;inset:8%;width:84%;height:84%;opacity:.95}
 /* tuner */
-.gauge{position:relative;max-width:560px;margin:0 auto}
+.gauge{position:relative;max-width:min(560px,60vh);margin:0 auto}
 .gauge svg{width:100%;display:block}
 .note{font-size:96px;font-weight:800;text-align:center;line-height:1}
 .tmsg{text-align:center;font-size:24px;font-weight:800;min-height:36px}
@@ -145,16 +145,17 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 .modal.on{display:grid}
 .modal .card{max-width:440px;width:100%;text-align:center}
 .celebrate{font-size:40px;font-weight:800;color:var(--main)}
-@media (max-width:640px){header h1{font-size:24px}.note{font-size:72px}.timer{font-size:56px}.vs .cname{font-size:48px}nav button{font-size:12px}.strum div{font-size:28px}}
+@media (max-width:640px){nav button{flex-direction:column;gap:0;font-size:11px}header h1{font-size:18px}.note{font-size:72px}.timer{font-size:56px}.vs .cname{font-size:48px}nav button{font-size:12px}.strum div{font-size:28px}}
+@media (min-width:900px){.cal span{aspect-ratio:1.6}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><path d="M44 6l14 14-8 3-12 12a11 11 0 01-3 15c-6 6-16 6-22 0s-6-16 0-22a11 11 0 0115-3l12-12z" fill="#ff7a3d"/><circle cx="24" cy="40" r="5" fill="#fff6ec"/></svg>
+  <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><path d="M44 6l14 14-8 3-12 12a11 11 0 01-3 15c-6 6-16 6-22 0s-6-16 0-22a11 11 0 0115-3l12-12z" fill="#ff7a3d"/><circle cx="24" cy="40" r="5" fill="#fff6ec"/></svg>
   <h1>ギターれんしゅう</h1>
-  <div class="streak" id="streak">れんぞく 0日</div>
+  <div class="streak" id="streak">れんぞく 0にち</div>
 </header>
 <main>
 
@@ -174,14 +175,14 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <h2 class="title2" style="margin:0" id="calTitle">カレンダー</h2>
-        <div class="row"><button class="pill" id="calPrev" aria-label="まえの月">‹</button><button class="pill" id="calNext" aria-label="つぎの月">›</button></div>
+        <div class="row"><button class="pill" id="calPrev" aria-label="まえの つき">‹</button><button class="pill" id="calNext" aria-label="つぎの つき">›</button></div>
       </div>
       <div class="cal" id="cal"></div>
-      <p class="muted" style="margin:10px 0 0">もくひょうを たっせいすると ほしの シールが もらえるよ</p>
+      <p style="margin:10px 0 0;font-weight:800" id="calSum"></p><p class="muted" style="margin:2px 0 0">もくひょうを たっせいすると ほしの シール。ひにちを タップすると じかんが みられるよ</p>
     </div>
   </div>
   <div class="card">
-    <h2 class="title2">なにを れんしゅうする？</h2>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 class="title2" style="margin:0">きょうの メニュー</h2><b id="menuCount" style="font-size:22px;color:var(--main)">0 / 5</b></div>
     <div class="grid2" id="homeLinks"></div>
   </div>
 </section>
@@ -207,6 +208,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
   <div class="card">
     <h2 class="title2">コードずかん</h2>
     <div class="chips" id="chordChips"></div>
+    <div class="row" style="margin-top:10px"><button class="pill" id="leftyBtn" aria-pressed="false">ひだりきき モード</button><span class="muted">ずを はんたいに するよ</span></div>
   </div>
   <div class="grid2">
     <div class="card">
@@ -220,7 +222,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
         <button class="big" id="cStrum">ジャーン</button>
         <button class="big blue" id="cArp">ひとつずつ</button>
       </div>
-      <p class="muted">○ は おさえないで ならす げん、× は ならさない げんだよ。<br>ずの ひだりはしが 6げん（いちばん ふとい げん）、みぎはしが 1げんだよ。</p>
+      <p class="muted">○ は おさえないで ならす げん、× は ならさない げんだよ。<br>ばんごうは げんの ばんごう。6げんが いちばん ふとい げんだよ。</p>
       <p id="cTip" style="font-weight:800"></p>
     </div>
   </div>
@@ -252,7 +254,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
     <h2 class="title2">メトロノーム ＆ ストローク</h2>
     <div class="bpm" id="bpm">80</div>
     <p class="muted" style="text-align:center;margin:0" id="bpmName">あるく はやさ</p>
-    <div class="row" style="flex-wrap:nowrap"><button class="pill" id="bpmDown" aria-label="おそく">−5</button><input type="range" id="bpmRange" min="40" max="160" step="1" value="80" aria-label="テンポ"><button class="pill" id="bpmUp" aria-label="はやく">+5</button></div>
+    <div class="row" style="flex-wrap:nowrap"><button class="pill" id="bpmDown" aria-label="おそく">−5</button><input type="range" id="bpmRange" min="40" max="200" step="1" value="80" aria-label="テンポ"><button class="pill" id="bpmUp" aria-label="はやく">+5</button></div>
     <div class="beats" id="beats"></div>
     <div class="row" style="justify-content:center"><button class="big" id="metroBtn">スタート</button></div>
   </div>
@@ -264,7 +266,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
       <p class="muted">↓ は した、↑ は うえに ふる。・ の ときも てを うごかし つづけよう（からぶり）。</p>
     </div>
     <div class="card">
-      <h3 class="title2">コードしんこう（1しょうせつで かわる）</h3>
+      <h3 class="title2">コードしんこう（4はくで つぎの コード）</h3>
       <div class="chips" id="progChips"></div>
       <div class="prog" id="prog"></div>
     </div>
@@ -318,7 +320,7 @@ const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 
 /* ---------- audio ---------- */
 let AC=null;
-const ac=()=>{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+const ac=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
 const OPEN=[82.41,110,146.83,196,246.94,329.63];// 6→1
 const bufCache={};
 function pluckBuf(f){
@@ -352,6 +354,10 @@ const CH={
  'A7':{f:[-1,0,2,0,2,0],n:[0,0,2,0,3,0],r:'エーセブン',tip:'A から まんなかの ゆびを はなすよ。'},
  'D7':{f:[-1,-1,0,2,1,2],n:[0,0,0,2,1,3],r:'ディーセブン',tip:'D を さかさまに した かたち。'},
  'G7':{f:[3,2,0,0,0,1],n:[3,2,0,0,0,1],r:'ジーセブン',tip:'1げんは ひとさしゆびで 1フレット。'},
+ 'C7':{f:[-1,3,2,3,1,0],n:[0,3,2,4,1,0],r:'シーセブン',tip:'C に こゆびを たすだけ。'},
+ 'B7':{f:[-1,2,1,2,0,2],n:[0,2,1,3,0,4],r:'ビーセブン',tip:'4本 ゆびを つかう ちょうせん コード。'},
+ 'F':{f:[1,3,3,2,1,1],n:[1,3,4,2,1,1],b:[1,0,5],r:'エフ',tip:'ひとさしゆびで 6本 ぜんぶ おさえる「セーハ」。さいしょは むずかしくて あたりまえ！'},
+ 'Bm':{f:[-1,2,4,4,3,2],n:[0,1,3,4,2,1],b:[2,1,5],r:'ビーマイナー',tip:'2フレットで セーハ。F が できたら ちょうせん。'},
  'Fmaj7':{f:[-1,-1,3,2,1,0],n:[0,0,3,2,1,0],r:'エフメジャーセブン',tip:'むずかしい F の かわりに つかえる かんたん バージョン。'},
 };
 const CHN=Object.keys(CH);
@@ -361,14 +367,16 @@ function strumChord(name,arp=false){
   c.f.forEach((fr,i)=>{if(fr<0)return;pluck(fretF(i,fr),arp?k*0.35:k*0.028,arp?0.8:0.45);k++});
 }
 function diagramSVG(name){
-  const c=CH[name],W=320,H=360,x0=62,y0=60,sw=44,fh=62,frets=4;
+  const c=CH[name],W=344,H=360,x0=62,y0=60,sw=44,fh=62,frets=4;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} の おさえかた">`;
   s+=`<rect x="${x0}" y="${y0-6}" width="${sw*5}" height="8" rx="3" fill="currentColor"/>`;
   for(let i=1;i<=frets;i++)s+=`<line x1="${x0}" x2="${x0+sw*5}" y1="${y0+i*fh}" y2="${y0+i*fh}" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>`;
-  for(let i=0;i<6;i++){const x=x0+i*sw;s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y0+frets*fh}" stroke="currentColor" stroke-width="${3.6-i*0.45}"/>`;
+  const X=i=>x0+(S.lefty?5-i:i)*sw;
+  for(let i=0;i<6;i++){const x=X(i);s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y0+frets*fh}" stroke="currentColor" stroke-width="${3.6-i*0.45}"/>`;
     s+=`<text x="${x}" y="${y0+frets*fh+30}" text-anchor="middle" font-size="16" fill="currentColor" opacity=".6">${6-i}</text>`}
-  for(let i=1;i<=frets;i++)s+=`<text x="${x0-40}" y="${y0+i*fh-fh/2+6}" text-anchor="middle" font-size="15" fill="currentColor" opacity=".5">${i}</text>`;
-  c.f.forEach((fr,i)=>{const x=x0+i*sw;
+  for(let i=1;i<=frets;i++)s+=`<text x="${S.lefty?x0+5*sw+36:x0-40}" y="${y0+i*fh-fh/2+6}" text-anchor="middle" font-size="15" fill="currentColor" opacity=".5">${i}</text>`;
+  if(c.b){const[bf,a,z]=c.b,xa=Math.min(X(a),X(z)),xz=Math.max(X(a),X(z)),y=y0+bf*fh-fh/2;s+=`<rect x="${xa-19}" y="${y-19}" width="${xz-xa+38}" height="38" rx="19" fill="${FC[0]}"/><text x="${(xa+xz)/2}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">1</text>`}
+  c.f.forEach((fr,i)=>{const x=X(i);if(c.b&&fr===c.b[0]&&c.n[i]===1)return;
     if(fr<0)s+=`<text x="${x}" y="${y0-18}" text-anchor="middle" font-size="26" font-weight="800" fill="#ff4d5e">×</text>`;
     else if(fr===0)s+=`<circle cx="${x}" cy="${y0-26}" r="10" fill="none" stroke="currentColor" stroke-width="3"/>`;
     else{const y=y0+fr*fh-fh/2,col=FC[c.n[i]-1]||'#888';s+=`<circle cx="${x}" cy="${y}" r="19" fill="${col}"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${c.n[i]}</text>`}
@@ -381,10 +389,12 @@ function showChord(n){curChord=n;
   document.querySelectorAll('#chordChips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===n));
 }
 $('chordChips').innerHTML=CHN.map(n=>`<button data-c="${n}" aria-pressed="false">${n}</button>`).join('');
-$('chordChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showChord(b.dataset.c);strumChord(b.dataset.c)}});
+$('chordChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showChord(b.dataset.c);strumChord(b.dataset.c);mark('chords')}});
 $('cStrum').addEventListener('click',()=>strumChord(curChord));
 $('cArp').addEventListener('click',()=>strumChord(curChord,true));
 showChord('C');
+const setLefty=()=>{$('leftyBtn').setAttribute('aria-pressed',!!S.lefty);showChord(curChord)};
+$('leftyBtn').addEventListener('click',()=>{S.lefty=!S.lefty;save();setLefty()});setLefty();
 
 /* ---------- nav ---------- */
 const ICON={
@@ -398,7 +408,13 @@ const ICON={
 const VIEWS=[['home','ホーム'],['tuner','チューナー'],['chords','コード'],['change','チェンジ'],['metro','リズム'],['yt','どうが']];
 const DESC={tuner:'まずは チューニング',chords:'おさえかたを みる・きく',change:'1ぷんで なんかい かえられる？',metro:'テンポに あわせて ジャカジャカ',yt:'どうがを ゆっくり・くりかえし'};
 $('nav').innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('');
-$('homeLinks').innerHTML=VIEWS.slice(1).map(([k,l])=>`<button class="pill" data-v="${k}" style="display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:20px;min-height:84px"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" style="color:var(--main);flex:none">${ICON[k]}</svg><span><b style="font-size:20px">${l}</b><br><span class="muted">${DESC[k]}</span></span></button>`).join('');
+function renderMenu(){const done=(S.menu&&S.menu[dkey(new Date())])||[];
+  $('homeLinks').innerHTML=VIEWS.slice(1).map(([k,l],i)=>{const ok=done.includes(k);return `<button class="pill" data-v="${k}" style="display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:20px;min-height:84px;${ok?'background:var(--green);color:#fff':''}"><span style="flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;background:${ok?'#fff':'var(--card)'};color:${ok?'var(--green)':'var(--main)'}">${ok?'✓':i+1}</span><span><b style="font-size:20px">${l}</b><br><span style="font-size:15px;opacity:.8">${DESC[k]}</span></span></button>`}).join('');
+  $('menuCount').textContent=done.length+' / 5'}
+function mark(k){const t=dkey(new Date());S.menu=S.menu||{};const a=S.menu[t]=S.menu[t]||[];if(a.includes(k))return;a.push(k);
+  for(const d of Object.keys(S.menu))if(d<dkey(new Date(Date.now()-40*864e5)))delete S.menu[d];
+  save();renderMenu();if(a.length===5)setTimeout(()=>celebrate('メニュー ぜんぶ クリア！','きょうの メニューを 5つ ぜんぶ やったね！'),400)}
+renderMenu();
 function go(v){
   if(!VIEWS.some(x=>x[0]===v))v='home';
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
@@ -421,10 +437,11 @@ function renderTimer(){
 }
 function addSec(n){
   const k=today(),before=S.days[k]||0;S.days[k]=before+n;
+  if(!before)setTimeout(renderStreak,0);
   if(before<S.goal*60&&S.days[k]>=S.goal*60){renderCal();renderStreak();celebrate('ほしの シール ゲット！',`きょうの もくひょう ${S.goal}ぷん たっせい！`)}
   save();renderTimer();
 }
-setInterval(()=>{if(!running)return;const now=Date.now();const d=(now-lastTick)/1000;if(d>=1){lastTick+=Math.floor(d)*1000;addSec(Math.floor(d))}},250);
+setInterval(()=>{if(!running){if(typeof mRun!=='undefined'&&mRun){const n=Date.now();if(n-(window._mt||0)>=1000){window._mt=n;addSec(1)}}return}const now=Date.now();const d=(now-lastTick)/1000;if(d>=1){lastTick+=Math.floor(d)*1000;addSec(Math.floor(d))}},250);
 $('pstart').addEventListener('click',()=>{running=!running;lastTick=Date.now();$('pstart').textContent=running?'ストップ':'スタート';$('pstart').className='big '+(running?'red':'green');renderCal()});
 $('pgoalbtn').addEventListener('click',()=>{
   const opts=[5,10,15,20,30];
@@ -438,20 +455,21 @@ function renderCal(){
   const y=calM.getFullYear(),m=calM.getMonth();
   $('calTitle').textContent=`${y}ねん ${m+1}がつ`;
   const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),t=today();
-  let h='日月火水木金土'.split('').map(d=>`<b>${d}</b>`).join('');
+  let tot=0,stars=0,h=['にち','げつ','か','すい','もく','きん','ど'].map(d=>`<b>${d}</b>`).join('');
   for(let i=0;i<first;i++)h+='<span style="background:none"></span>';
   for(let d=1;d<=n;d++){const k=dkey(new Date(y,m,d)),sec=S.days[k]||0;
     const cls=[k===t?'today':'',sec>=S.goal*60?'star':sec>0?'some':''].join(' ');
-    h+=`<span class="${cls}" title="${Math.round(sec/60)}ぷん">${sec>=S.goal*60?STAR:''}<em style="position:relative;font-style:normal">${d}</em></span>`}
-  $('cal').innerHTML=h;
+    tot+=sec;if(sec>=S.goal*60)stars++;h+=`<span class="${cls}" data-day="${k}" title="${Math.round(sec/60)}ぷん">${sec>=S.goal*60?STAR:''}<em style="position:relative;font-style:normal">${d}</em></span>`}
+  $('cal').innerHTML=h;$('calSum').textContent=`この つきの ごうけい ${Math.round(tot/60)}ぷん ・ ほし ${stars}こ`;
 }
+$('cal').addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(!d)return;const k=d.dataset.day,[,mm,dd]=k.split('-').map(Number),sec=S.days[k]||0;showModal(`${mm}がつ ${dd}にち`,sec?`${Math.floor(sec/60)}ぷん ${sec%60}びょう れんしゅうしたよ`+(sec>=S.goal*60?'（もくひょう たっせい）':''):'この ひは れんしゅう なし')});
 $('calPrev').addEventListener('click',()=>{calM.setMonth(calM.getMonth()-1);renderCal()});
 $('calNext').addEventListener('click',()=>{calM.setMonth(calM.getMonth()+1);renderCal()});
 function renderStreak(){
   let d=new Date(),n=0;
   if(!S.days[dkey(d)])d.setDate(d.getDate()-1);
   while((S.days[dkey(d)]||0)>0){n++;d.setDate(d.getDate()-1)}
-  $('streak').textContent=`れんぞく ${n}日`;
+  $('streak').textContent=`れんぞく ${n}にち`;
 }
 
 /* ---------- modal ---------- */
@@ -466,7 +484,7 @@ const NOTES=['ド','ド#','レ','レ#','ミ','ファ','ファ#','ソ','ソ#','�
 const NOTES_EN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const SNAME=['6 ミ','5 ラ','4 レ','3 ソ','2 シ','1 ミ'];
 $('strings').innerHTML=OPEN.map((f,i)=>`<button data-s="${i}">${SNAME[i].split(' ')[1]}<small>${6-i}げん (${['E','A','D','G','B','E'][i]})</small></button>`).join('');
-$('strings').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pluck(OPEN[+b.dataset.s],0,0.9)});
+$('strings').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pluck(OPEN[+b.dataset.s],0,0.9);mark('tuner')}});
 function drawGauge(cents){
   const g=$('gauge');let s='';
   const cx=150,cy=155,r=130;
@@ -508,7 +526,7 @@ function tunerLoop(){
     const sc=Math.round(1200*Math.log2(smooth/OPEN[bi]));
     document.querySelectorAll('#strings button').forEach((b,i)=>b.classList.toggle('hit',i===bi&&Math.abs(sc)<=5));
     const ok=Math.abs(cents)<=5;
-    $('tmsg').textContent=ok?'ぴったり！':(cents<0?'すこし ひくい → ペグを しめて あげよう':'すこし たかい → ペグを ゆるめて さげよう');
+    $('tmsg').textContent=ok?'ぴったり！':(cents<0?'すこし ひくい → あたまの ねじ（ペグ）を まいて たかく':'すこし たかい → ねじ（ペグ）を もどして ひくく');
     $('tmsg').style.color=ok?'var(--green)':'';
     silentSince=0;
   }else if(!silentSince)silentSince=performance.now();
@@ -521,7 +539,7 @@ async function startMic(){
     micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const c=ac();const src=c.createMediaStreamSource(micStream);analyser=c.createAnalyser();analyser.fftSize=2048;buf=new Float32Array(analyser.fftSize);src.connect(analyser);
     $('micBtn').textContent='マイクを オフ';$('micBtn').className='big red';$('micNote').textContent='';
-    tunerLoop();
+    tunerLoop();mark('tuner');
   }catch(e){
     micStream=null;
     $('micNote').textContent=location.protocol!=='https:'&&location.hostname!=='localhost'?'マイクは https の ページでしか つかえません。したの おてほんの おとで みみで あわせてね。':'マイクが つかえませんでした。せっていで マイクを ゆるすか、したの おてほんの おとで あわせてね。';
@@ -550,7 +568,7 @@ $('chTap').addEventListener('click',()=>{
   if(!chRun&&chT===60){chRun=true;$('chTap').textContent='かえた！（タップ）';$('chTap').className='big blue tap';
     const end=Date.now()+60000;
     chTimer=setInterval(()=>{chT=Math.max(0,Math.ceil((end-Date.now())/1000));chRender();if(chT<=10&&chT>0)pluck(880,0,0.25);
-      if(chT===0){clearInterval(chTimer);chRun=false;$('chTap').textContent='おわり！';$('chTap').className='big green tap';addSec(60);
+      if(chT===0){clearInterval(chTimer);chRun=false;$('chTap').textContent='おわり！';$('chTap').className='big green tap';addSec(60);mark('change');
         const k=pairKey(),prev=S.best[k];
         if(prev==null||chC>prev){S.best[k]=chC;save();celebrate('しんきろく！',`${$('selA').value} ⇄ ${$('selB').value} で ${chC}かい！`)}
         else showModal('おつかれさま！',`${chC}かい できたよ。さいこうは ${prev}かい。`);chRender()}},200);
@@ -571,8 +589,8 @@ const STRUMS=[
 ];
 const PROGS=[['なし',[]],['G C D G',['G','C','D','G']],['C Am F G',['C','Am','Fmaj7','G']],['Em G D A',['Em','G','D','A']],['A D E A',['A','D','E','A']],['Am Em',['Am','Em']]];
 let prog=0;
-const TEMPO=[[60,'ゆっくり あるく'],[90,'あるく はやさ'],[120,'はや歩き'],[999,'はしる はやさ']];
-function bpmSet(v){bpm=Math.max(40,Math.min(160,Math.round(v)));$('bpm').textContent=bpm;$('bpmRange').value=bpm;$('bpmName').textContent=TEMPO.find(t=>bpm<t[0])[1];S.bpm=bpm;save()}
+const TEMPO=[[60,'ゆっくり あるく'],[90,'あるく はやさ'],[120,'はやあるき'],[150,'はしる はやさ'],[999,'ダッシュ！']];
+function bpmSet(v){bpm=Math.max(40,Math.min(200,Math.round(v)));$('bpm').textContent=bpm;$('bpmRange').value=bpm;$('bpmName').textContent=TEMPO.find(t=>bpm<t[0])[1];S.bpm=bpm;save()}
 $('bpmRange').addEventListener('input',e=>bpmSet(+e.target.value));
 $('bpmDown').addEventListener('click',()=>bpmSet(bpm-5));$('bpmUp').addEventListener('click',()=>bpmSet(bpm+5));
 $('beats').innerHTML='<i></i><i></i><i></i><i></i>';
@@ -608,7 +626,7 @@ let metroSecT=0;
 $('metroBtn').addEventListener('click',()=>{
   ac();
   if(mRun){mRun=false;clearInterval(schedId);clearInterval(metroSecT);$('metroBtn').textContent='スタート';$('metroBtn').className='big';document.querySelectorAll('#beats i').forEach(b=>b.classList.remove('on'));renderStrum();renderProg();return}
-  mRun=true;step=0;drawQ=[];progI=0;lastBar=-1;nextT=AC.currentTime+0.08;schedId=setInterval(scheduler,25);scheduler();
+  mark('metro');mRun=true;step=0;drawQ=[];progI=0;lastBar=-1;nextT=AC.currentTime+0.08;schedId=setInterval(scheduler,25);scheduler();
   $('metroBtn').textContent='ストップ';$('metroBtn').className='big red';requestAnimationFrame(metroDraw);renderProg();
 });
 bpmSet(bpm);renderStrum();renderProg();
@@ -698,7 +716,7 @@ addEventListener('blur',()=>{if(kind==='yt'&&$('v-yt').classList.contains('on'))
 LV.addEventListener('ended',()=>{if(loopA!=null&&loopB!=null){LV.currentTime=loopA;LV.play()}});
 setInterval(()=>{if(!kind||!P.playing())return;
   if(loopA!=null&&loopB!=null&&P.time()>=loopB)P.seek(loopA);
-  playSec+=0.25;if(playSec>=1){playSec-=1;if(!running)addSec(1)}},250);
+  playSec+=0.25;if(playSec>=1){playSec-=1;mark('yt');if(!running)addSec(1)}},250);
 const curId=()=>kind==='local'?curLocal:kind==='yt'?(player?.getVideoData?.().video_id||ytPending||null):null;
 let delAsk=-1,editI=-1;
 function renderVids(){
@@ -745,9 +763,13 @@ renderVids();
   const fit=()=>{const h=innerHeight-document.querySelector('header').offsetHeight-$('nav').offsetHeight-20;document.documentElement.style.setProperty('--avail',Math.max(420,h)+'px')};
   addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));fit();
 }
+// keep the screen on while practising
+{let lock=null,busy=false;setInterval(async()=>{const want=document.visibilityState==='visible'&&(running||mRun||chRun||(kind&&P.playing()));
+  if(want&&!lock&&!busy&&navigator.wakeLock){busy=true;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch(e){}busy=false}
+  else if(!want&&lock){try{await lock.release()}catch(e){}lock=null}},2000)}
 /* ---------- boot ---------- */
 renderTimer();renderCal();renderStreak();go(location.hash.slice(1)||'home');
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderTimer();renderCal();renderStreak()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&running){running=false;$('pstart').textContent='スタート';$('pstart').className='big green'}if(document.visibilityState==='visible'){renderTimer();renderCal();renderStreak()}});
 }
 </script>
 </body>
