@@ -252,7 +252,9 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
       <button class="pill" id="ytA">A ここから</button>
       <button class="pill" id="ytB">B ここまで</button>
       <button class="pill" id="ytLoopOff">くりかえし オフ</button>
-      <button class="pill" id="ytBack">5びょう もどる</button>
+      <button class="pill" id="ytBack">◀◀ 10びょう</button>
+      <button class="pill" id="ytPlay">さいせい／とめる</button>
+      <button class="pill" id="ytFwd">10びょう ▶▶</button>
       <span class="muted" id="ytLoopLbl"></span>
     </div>
     <h3 style="margin:16px 0 8px">お気に入り</h3>
@@ -593,6 +595,8 @@ const P={
   seek:t=>{if(kind==='yt')player?.seekTo?.(t,true);else if(kind==='local')LV.currentTime=t},
   rate:r=>{if(kind==='yt')player?.setPlaybackRate?.(r);else if(kind==='local')LV.playbackRate=r},
   playing:()=>kind==='yt'?player?.getPlayerState?.()===1:kind==='local'?!LV.paused&&!LV.ended:false,
+  dur:()=>kind==='yt'?(player?.getDuration?.()||0):kind==='local'?(LV.duration||0):0,
+  toggle:()=>{if(kind==='yt'){if(P.playing())player?.pauseVideo?.();else player?.playVideo?.()}else if(kind==='local'){if(P.playing())LV.pause();else LV.play().catch(()=>{})}},
 };
 function resetCtl(){loopA=loopB=null;updLoop();document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'))}
 function ytId(u){u=u.trim();if(/^[\w-]{11}$/.test(u))return u;
@@ -642,7 +646,20 @@ function updLoop(){$('ytLoopLbl').textContent=loopA!=null?`A ${tf(loopA)}`+(loop
 $('ytA').addEventListener('click',()=>{if(!kind)return;loopA=P.time();loopB=null;updLoop()});
 $('ytB').addEventListener('click',()=>{if(!kind||loopA==null)return;const t=P.time();if(t>loopA+0.5){loopB=t;P.seek(loopA)}updLoop()});
 $('ytLoopOff').addEventListener('click',()=>{loopA=loopB=null;updLoop()});
-$('ytBack').addEventListener('click',()=>{if(kind)P.seek(Math.max(0,P.time()-5))});
+const skip=d=>{if(!kind)return;const du=P.dur(),t=P.time()+d;P.seek(Math.max(0,du?Math.min(du-0.5,t):t))};
+$('ytBack').addEventListener('click',()=>skip(-10));
+$('ytFwd').addEventListener('click',()=>skip(10));
+$('ytPlay').addEventListener('click',()=>P.toggle());
+// keyboard: ← 10s back, → 10s forward, space play/pause (video screen only)
+document.addEventListener('keydown',e=>{
+  if(!$('v-yt').classList.contains('on')||!kind||e.metaKey||e.ctrlKey||e.altKey)return;
+  const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return;
+  if(e.key==='ArrowLeft'){e.preventDefault();skip(-10)}
+  else if(e.key==='ArrowRight'){e.preventDefault();skip(10)}
+  else if(e.key===' '||e.code==='Space'){e.preventDefault();P.toggle()}
+},true);
+// keep keys working after tapping the YouTube player (focus moves into its frame)
+addEventListener('blur',()=>{if(kind==='yt'&&$('v-yt').classList.contains('on'))setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME')document.activeElement.blur(),window.focus()},0)});
 LV.addEventListener('ended',()=>{if(loopA!=null&&loopB!=null){LV.currentTime=loopA;LV.play()}});
 setInterval(()=>{if(!kind||!P.playing())return;
   if(loopA!=null&&loopB!=null&&P.time()>=loopB)P.seek(loopA);
