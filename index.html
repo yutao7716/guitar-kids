@@ -100,20 +100,18 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 #swipe{position:absolute;left:0;right:0;top:0;bottom:56px;z-index:2;touch-action:none;display:none}
 #swipeLbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#000b;color:#fff;font-weight:800;font-size:28px;padding:12px 22px;border-radius:18px;display:none;pointer-events:none;white-space:nowrap;text-align:center;line-height:1.3}
 #swipeLbl small{display:block;font-size:18px;opacity:.85}
-.ylay{display:grid;gap:12px;grid-template-areas:"src" "vid" "ctl"}
-.ylay .card{margin:0;padding:14px}
-.ysrc{grid-area:src;display:flex;gap:10px;align-items:center}
-.ysrc .big{font-size:18px;min-height:52px;padding:8px 18px;white-space:nowrap}
-.ysrc input{flex:1}
-.yvid{grid-area:vid;display:flex;flex-direction:column;min-height:0}
+.ylay{display:grid;gap:10px;grid-template-areas:"vid" "ctl"}
+.ylay .card{margin:0;padding:12px}
+.yvid{grid-area:vid;display:flex;flex-direction:column;gap:8px;min-height:0}
 .yctl{grid-area:ctl;display:flex;flex-direction:column;gap:6px;min-height:0}
-.yctl h3{font-size:16px;margin:4px 0 0}
-.yctl .pill,.yctl .chips button{min-height:46px;font-size:16px;padding:6px 14px}
-.sp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.sp3 button{padding:6px 4px!important;min-width:0!important}
-.crow{display:flex;align-items:center;gap:10px}.crow h3{flex:none;width:6.5em;margin:0}.crow>div{flex:1}
-.tport .pill{font-size:20px!important;white-space:nowrap;padding:6px 4px!important}.sp3 button{white-space:nowrap;font-size:14px!important}
-.tport{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
-.tport .pill{background:var(--blue);color:#fff}
+.vbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.vbar .pill{min-height:44px;font-size:15px;padding:4px 4px;white-space:nowrap;min-width:0}
+.vbar .tp{background:var(--blue);color:#fff;font-size:17px}
+.vbar .sp[aria-pressed=true]{background:var(--main);color:#fff}
+.vbar .lp{grid-column:span 1}
+.vbar .lbl{grid-column:span 3;align-self:center;font-size:13px;color:var(--sub);overflow:hidden}
+.yhint{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.yhint b{color:var(--ink);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vlist{overflow:auto;min-height:0}
 .ytabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-top:4px}
 .ytabs button{background:none;border-radius:10px;min-height:40px;font-weight:800;font-size:15px;color:var(--sub)}
@@ -127,26 +125,24 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 .recrow .info small{display:block;font-weight:500;color:var(--sub)}
 .recrow .pill{min-height:44px;padding:4px 10px;font-size:14px}
 @media (min-width:700px){
- #v-yt.on .ylay{height:var(--avail,calc(100dvh - 170px))}
- .ylay{grid-template-rows:auto auto minmax(0,1fr)}
- .yctl .vlist{flex:1}
+ #v-yt.on .ylay{height:var(--avail,calc(100dvh - 120px))}
+ .ylay{grid-template-rows:auto minmax(0,1fr)}
 }
+@media (min-width:700px) and (orientation:portrait){.yvid .ytwrap{aspect-ratio:auto;height:calc(var(--avail,900px) * .33)}}
 @media (min-width:700px) and (orientation:landscape){
- .crow{display:block}.crow h3{width:auto;margin:4px 0}
- .ylay{grid-template-areas:"src src" "vid ctl";grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr)}
+ .ylay{grid-template-areas:"vid ctl";grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr)}
  .yvid .ytwrap{flex:1;aspect-ratio:auto;min-height:0}
 }
-@media (max-width:699px){.ysrc{flex-wrap:wrap}.ysrc .big{flex:1}}
 .ytempty{color:#fff;display:grid;place-items:center;text-align:center;padding:20px}
-.vlist{display:grid;gap:8px;align-content:start}
+.vlist{display:grid;gap:6px;align-content:start}
 .vrow.now .del:not(.ask){background:#ffffff33;color:#fff}
 .vrow{display:flex;gap:6px;align-items:center;background:var(--bg);border-radius:16px;padding:4px}
 .vrow.now{background:var(--green);color:#fff}
 .vrow.now small{color:#e8fff3}
-.vplay{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:none;font-weight:800;min-height:56px;padding:4px 8px}
-.vic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:18px}
+.vplay{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:none;font-weight:800;min-height:46px;padding:2px 6px;min-width:0}
+.vic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:18px}
 .vrow.now .vic{background:#fff;color:var(--green)}
-.vtx{overflow:hidden;text-overflow:ellipsis}
+.vtx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vtx small{display:block;font-size:12px;font-weight:500;color:var(--sub)}
 .del.ask{background:var(--red);color:#fff;min-width:64px}
 .del.ok{background:var(--green);color:#fff;min-width:64px}
@@ -331,26 +327,27 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 <!-- VIDEO -->
 <section class="view" id="v-yt">
  <div class="ylay">
-  <div class="card ysrc">
-    <button class="big green" id="vidPick">iPadの どうがを えらぶ</button>
-    <input type="file" id="vidFile" accept="video/*" hidden>
-    <input id="ytUrl" placeholder="YouTubeの URLを はりつけ" inputmode="url" autocomplete="off">
-    <button class="big blue" id="ytLoad">ひらく</button>
-  </div>
   <div class="card yvid">
-    <div class="ytwrap"><div id="ytPlayer"><div class="ytempty">どうがを えらぶか、YouTubeの URLを いれてね</div></div><video id="locVid" playsinline controls style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video><div id="swipe" aria-hidden="true"></div><div id="swipeLbl"></div></div>
-    <div class="row" style="justify-content:space-between;margin-top:6px"><b id="nowName"></b><span class="muted">←→ なぞると もどる・すすむ／↑↓ で おとの おおきさ／タップで とめる</span></div>
+    <div class="ytwrap"><div id="ytPlayer"><div class="ytempty">みぎの「＋ どうがを ついか」から えらんでね</div></div><video id="locVid" playsinline controls style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video><div id="swipe" aria-hidden="true"></div><div id="swipeLbl"></div></div>
+    <div class="vbar">
+      <button class="pill tp" id="ytBack" aria-label="10びょう もどる">◀◀ 10</button>
+      <button class="pill tp" id="ytPlay" aria-label="さいせい／とめる">▶ ／ ❚❚</button>
+      <button class="pill tp" id="ytFwd" aria-label="10びょう すすむ">10 ▶▶</button>
+      <span id="ytSpeeds" style="display:contents"></span>
+      <button class="pill lp" id="ytA">A ここから</button>
+      <button class="pill lp" id="ytB">B ここまで</button>
+      <button class="pill lp" id="ytLoopOff">A〜B オフ</button>
+      <span class="lbl" id="ytLoopLbl">A〜B を きめると くりかえすよ</span>
+    </div>
+    <div class="yhint"><b id="nowName"></b><span>←→ なぞる: もどる・すすむ ／ ↑↓: おと ／ タップ: とめる</span></div>
   </div>
   <div class="card yctl">
-    <div class="tport">
-      <button class="pill" id="ytBack" aria-label="10びょう もどる">◀◀ 10</button>
-      <button class="pill" id="ytPlay" aria-label="さいせい／とめる">▶ ／ ❚❚</button>
-      <button class="pill" id="ytFwd" aria-label="10びょう すすむ">10 ▶▶</button>
-    </div>
-    <div class="crow"><h3>はやさ</h3><div class="chips sp3" id="ytSpeeds"></div></div>
-    <div class="crow"><h3>くりかえし</h3><div class="row"><button class="pill" id="ytA">A ここから</button><button class="pill" id="ytB">B ここまで</button><button class="pill" id="ytLoopOff">オフ</button><span class="muted" id="ytLoopLbl"></span></div></div>
     <div class="ytabs" id="ytabs"><button data-t="list" aria-pressed="true">どうがリスト</button><button data-t="marks" aria-pressed="false">しるし</button><button data-t="rec" aria-pressed="false">ろくおん</button></div>
-    <div class="ypane" id="pane-list"><span class="muted" style="font-size:13px">さいきん みた じゅん・タップで さいせい</span><div class="vlist" id="ytList"></div></div>
+    <div class="ypane" id="pane-list">
+      <button class="pill" id="vidPick" style="background:var(--green);color:#fff;min-height:48px">＋ どうがを ついか（しゃしん・ファイル）</button>
+      <input type="file" id="vidFile" accept="video/*" hidden>
+      <div class="vlist" id="ytList"></div>
+    </div>
     <div class="ypane" id="pane-marks" hidden>
       <button class="pill" id="mkAdd" style="background:var(--main);color:#fff">＋ いまの ところに しるし</button>
       <div id="mkForm" hidden><div class="chips" id="mkPresets" style="margin-bottom:6px"></div><div class="row" style="flex-wrap:nowrap"><input id="mkName" aria-label="しるしの なまえ" style="flex:1"><button class="del ok" id="mkOk">OK</button><button class="del" id="mkCancel" aria-label="やめる">×</button></div></div>
@@ -362,7 +359,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
       <div class="vlist" id="recList"></div>
       <audio id="recAudio" hidden></audio>
     </div>
-    <p class="muted" id="ytNote" style="margin:4px 0 0"></p>
+    <p class="muted" id="ytNote" style="margin:0;font-size:13px"></p>
   </div>
  </div>
 </section>
@@ -379,6 +376,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 const KEY='guitarKids.v1';
 let S={days:{},goal:10,best:{},videos:[],bpm:80};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+S.videos=(S.videos||[]).filter(v=>v.kind!=='yt');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -701,7 +699,7 @@ bpmSet(bpm);renderStrum();renderProg();
 let renameI=-1,player=null,ytReady=false,ytPending=null,loopA=null,loopB=null,playSec=0,kind=null,curLocal=null,curUrl=null;
 const LV=$('locVid');
 const SPEEDS=[0.5,0.75,1];
-$('ytSpeeds').innerHTML=SPEEDS.map(s=>`<button data-s="${s}" aria-pressed="${s===1}">${s===1?'ふつう':s===0.75?'すこし':'ゆっくり'} ${s}</button>`).join('');
+$('ytSpeeds').innerHTML=SPEEDS.map(s=>`<button class="pill sp" data-s="${s}" aria-pressed="${s===1}">${s===1?'ふつう':s===0.75?'すこし':'ゆっくり'} ${s}</button>`).join('');
 // IndexedDB for local video files
 const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('guitarKidsVideos',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of ['vids','recs'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const idb=(mode,fn,store='vids')=>DB.then(db=>new Promise((res,rej)=>{const tx=db.transaction(store,mode),st=tx.objectStore(store);const r=fn(st);tx.oncomplete=()=>res(r&&r.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
@@ -760,10 +758,9 @@ $('vidFile').addEventListener('change',async e=>{
   try{await vPut(id,f);S.videos.unshift({kind:'local',id,name});save();renderVids();$('ytNote').textContent='リストに とうろくしたよ。✎ で なまえを かえられるよ。'}
   catch(err){$('ytNote').textContent='iPadの ようりょうが たりず、ほぞんできませんでした（いまは さいせい できます）。'}
 });
-$('ytLoad').addEventListener('click',()=>{const id=ytId($('ytUrl').value);if(!id){$('ytNote').textContent='URLが よみとれませんでした。';return}$('ytNote').textContent='';const v=addYT(id);openVideo(id,v.name);$('ytUrl').value='';renderVids()});
 $('ytSpeeds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!kind)return;P.rate(+b.dataset.s);document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 const tf=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function updLoop(){$('ytLoopLbl').textContent=loopA!=null?`A ${tf(loopA)}`+(loopB!=null?` 〜 B ${tf(loopB)} を くりかえし中`:' 〜 ?'):''}
+function updLoop(){$('ytLoopLbl').textContent=loopA!=null?`A ${tf(loopA)}`+(loopB!=null?` 〜 B ${tf(loopB)} くりかえし中`:' 〜 ? （Bを おしてね）'):'A〜B を きめると くりかえすよ'}
 $('ytA').addEventListener('click',()=>{if(!kind)return;loopA=P.time();loopB=null;updLoop()});
 $('ytB').addEventListener('click',()=>{if(!kind||loopA==null)return;const t=P.time();if(t>loopA+0.5){loopB=t;P.seek(loopA)}updLoop()});
 $('ytLoopOff').addEventListener('click',()=>{loopA=loopB=null;updLoop()});
@@ -792,8 +789,8 @@ function renderVids(){
   $('ytList').innerHTML=S.videos.length?S.videos.map((v,i)=>{
     const now=v.id===cid;
     if(i===editI)return `<div class="vrow edit"><input id="vEdit" value="${esc(v.name)}" aria-label="なまえ"><button class="del ok" data-sv="${i}">OK</button></div>`;
-    return `<div class="vrow${now?' now':''}"><button class="vplay" data-o="${i}"><span class="vic">${now?'♪':'▶'}</span><span class="vtx">${esc(v.name)}<small>${v.kind==='local'?'iPad':'YouTube'}</small></span></button><button class="del" data-r="${i}" aria-label="なまえを かえる">✎</button><button class="del${delAsk===i?' ask':''}" data-d="${i}" aria-label="けす">${delAsk===i?'けす？':'×'}</button></div>`}).join('')
-    :'<p class="muted" style="margin:0">まだ ないよ。うえの「iPadの どうがを えらぶ」か、YouTubeの URLで ひらくと ここに ならぶよ。</p>';
+    return `<div class="vrow${now?' now':''}"><button class="vplay" data-o="${i}"><span class="vic">${now?'♪':'▶'}</span><span class="vtx">${esc(v.name)}</span></button><button class="del" data-r="${i}" aria-label="なまえを かえる">✎</button><button class="del${delAsk===i?' ask':''}" data-d="${i}" aria-label="けす">${delAsk===i?'けす？':'×'}</button></div>`}).join('')
+    :'<p class="muted" style="margin:0">まだ ないよ。うえの「＋ どうがを ついか」で iPadの どうがを えらんでね。</p>';
   if(editI>=0){const el=$('vEdit');if(el){el.focus();el.select?.();el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveEdit()}if(e.key==='Escape'){editI=-1;renderVids()}})}}
 }
 function saveEdit(){const el=$('vEdit');if(el&&S.videos[editI]){const nm=el.value.trim();if(nm){S.videos[editI].name=nm;if(S.videos[editI].id===curId())$('nowName').textContent=nm;save()}}editI=-1;renderVids()}
@@ -804,7 +801,7 @@ setInterval(()=>{if(kind!=='yt'||!player?.getVideoData)return;const d=player.get
 $('ytList').addEventListener('click',e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]'),r=e.target.closest('[data-r]'),sv=e.target.closest('[data-sv]');
   if(sv){saveEdit();return}
   if(o){const v=S.videos[+o.dataset.o];$('ytNote').textContent='';delAsk=-1;
-    if(v.kind==='local')openLocal(v.id,v.name,true);else{$('ytUrl').value='';openVideo(v.id,v.name)}
+    if(v.kind==='local')openLocal(v.id,v.name,true);else openVideo(v.id,v.name)
     setTimeout(renderVids,50);return}
   if(r){editI=+r.dataset.r;delAsk=-1;renderVids();return}
   if(d){const i=+d.dataset.d;if(delAsk!==i){delAsk=i;renderVids();setTimeout(()=>{if(delAsk===i){delAsk=-1;renderVids()}},3000);return}
