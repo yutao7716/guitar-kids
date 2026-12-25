@@ -741,7 +741,7 @@ function openLocalBlob(blob,id,name){
   resetCtl();
   if(kind==='yt')player?.pauseVideo?.();
   if(curUrl)URL.revokeObjectURL(curUrl);
-  curUrl=URL.createObjectURL(blob);kind='local';curLocal=id;useVid(id);VOL.ensure();LV.src=curUrl;LV.playbackRate=1;showLocal(true);
+  curUrl=URL.createObjectURL(blob);kind='local';curLocal=id;useVid(id);LV.src=curUrl;LV.playbackRate=1;LV.preservesPitch=LV.webkitPreservesPitch=true;VOL.apply();showLocal(true);
   $('nowName').textContent=name||'';
 }
 async function openLocal(id,name,play){
@@ -874,14 +874,15 @@ $('recList').addEventListener('click',e=>{const a=e.target.closest('[data-rp]'),
     const o=S.recs.splice(i,1)[0];recDelAsk=-1;save();rDel(o.id).catch(()=>{});renderRecs()}});
 LV.addEventListener('play',()=>RA.pause());
 renderRecs();
-// volume: local video through Web Audio gain (iPad ignores video.volume); YouTube via setVolume
+// volume: iPad ignores video.volume, so the video is routed through a Web Audio gain, but only after the first up/down drag:
+// routing through Web Audio makes slowed-down playback sound choppy on iPad Safari, so it stays off unless the volume drag is used
 const VOL={v:typeof S.vol==='number'?S.vol:1,gain:null,
   get(){return this.v},
   ytLimited(){return kind==='yt'&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document},
   ensure(){if(this.gain)return;try{const c=ac();const src=c.createMediaElementSource(LV);this.gain=c.createGain();src.connect(this.gain).connect(c.destination);this.apply()}catch(e){}},
   apply(){if(this.gain)this.gain.gain.value=this.v;else LV.volume=this.v;if(kind==='yt'&&player?.setVolume){player.setVolume(Math.round(this.v*100));if(this.v>0)player.unMute?.()}},
   set(x){this.v=Math.max(0,Math.min(1,x));S.vol=this.v;this.apply();clearTimeout(this.t);this.t=setTimeout(save,400);return this.v}};
-LV.addEventListener('play',()=>{VOL.ensure();ac()});
+LV.addEventListener('play',()=>{if(VOL.gain)ac()});
 // swipe seek on the video area: drag left = back, right = forward (amount by distance); tap = play/pause
 {
   const sw=$('swipe'),lbl=$('swipeLbl');let sx=0,sy=0,st=0,drag=false,delta=0,pid=null,vmode=false,sv=1;
@@ -892,7 +893,7 @@ LV.addEventListener('play',()=>{VOL.ensure();ac()});
   sw.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;
     if(!drag&&Math.max(Math.abs(dx),Math.abs(dy))>12){drag=true;vmode=Math.abs(dy)>Math.abs(dx);try{sw.setPointerCapture(pid)}catch(_){}}
     if(!drag)return;e.preventDefault();
-    if(vmode){const v=VOL.set(sv-dy/(sw.clientHeight||300)*1.2),pc=Math.round(v*100);
+    if(vmode){VOL.ensure();const v=VOL.set(sv-dy/(sw.clientHeight||300)*1.2),pc=Math.round(v*100);
       lbl.innerHTML=`おと ${pc}%<small><span style="display:inline-block;width:160px;height:10px;border-radius:5px;background:#fff4;vertical-align:middle"><span style="display:block;height:100%;width:${pc}%;border-radius:5px;background:#22b573"></span></span></small>`+(VOL.ytLimited()?'<small>YouTubeは iPadの おとボタンで</small>':'');lbl.style.display='block';return}
     delta=secsFor(dx);const du=P.dur();
     lbl.innerHTML=(delta>=0?'▶▶ +':'◀◀ ')+delta+'びょう<small>'+tf(target())+(du?' / '+tf(du):'')+'</small>';lbl.style.display='block'});
