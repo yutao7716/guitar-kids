@@ -107,10 +107,12 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 .vbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .vbar .pill{min-height:44px;font-size:15px;padding:4px 4px;white-space:nowrap;min-width:0}
 .vbar .tp{background:var(--blue);color:#fff;font-size:17px}
-.vbar .sp[aria-pressed=true]{background:var(--main);color:#fff}
+.vbar .sp[aria-pressed=true],.vbar .lp[aria-pressed=true]{background:var(--main);color:#fff}
+.ytwrap.mirror video{transform:scaleX(-1)}
 .vbar .lp{grid-column:span 1}
 .vbar .lbl{grid-column:span 3;align-self:center;font-size:13px;color:var(--sub);overflow:hidden}
 .yhint{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.yhint #ytLoopLbl{font-weight:800;color:var(--main);text-align:right}
 .yhint b{color:var(--ink);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vlist{overflow:auto;min-height:0}
 .ytabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-top:4px}
@@ -229,7 +231,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
         <div class="row"><button class="pill" id="calPrev" aria-label="まえの つき">‹</button><button class="pill" id="calNext" aria-label="つぎの つき">›</button></div>
       </div>
       <div class="cal" id="cal"></div>
-      <p style="margin:10px 0 0;font-weight:800" id="calSum"></p><p class="muted" style="margin:2px 0 0">もくひょうを たっせいすると ほしの シール。ひにちを タップすると じかんが みられるよ</p>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><b id="calSum"></b><button class="pill" id="bkBtn" style="min-height:40px;font-size:14px;padding:4px 12px">きろくの バックアップ</button></div><p class="muted" style="margin:2px 0 0">もくひょうを たっせいすると ほしの シール。ひにちを タップすると じかんが みられるよ</p>
     </div>
   </div>
   <div class="card">
@@ -328,7 +330,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
 <section class="view" id="v-yt">
  <div class="ylay">
   <div class="card yvid">
-    <div class="ytwrap"><div id="ytPlayer"><div class="ytempty">みぎの「＋ どうがを ついか」から えらんでね</div></div><video id="locVid" playsinline controls style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video><div id="swipe" aria-hidden="true"></div><div id="swipeLbl"></div></div>
+    <div class="ytwrap"><div id="ytPlayer"><div class="ytempty">「＋ どうがを ついか」から えらんでね<br><span style="font-size:15px;font-weight:500">どうがの うえで ←→ に なぞると もどる・すすむ、↑↓ で おとの おおきさ、タップで とめる</span></div></div><video id="locVid" playsinline controls style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video><div id="swipe" aria-hidden="true"></div><div id="swipeLbl"></div></div>
     <div class="vbar">
       <button class="pill tp" id="ytBack" aria-label="10びょう もどる">◀◀ 10</button>
       <button class="pill tp" id="ytPlay" aria-label="さいせい／とめる">▶ ／ ❚❚</button>
@@ -337,9 +339,10 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
       <button class="pill lp" id="ytA">A ここから</button>
       <button class="pill lp" id="ytB">B ここまで</button>
       <button class="pill lp" id="ytLoopOff">A〜B オフ</button>
-      <span class="lbl" id="ytLoopLbl">A〜B を きめると くりかえすよ</span>
+      <button class="pill lp" id="ytRamp" aria-pressed="false" title="くりかえす たびに すこしずつ はやく なるよ">だんだん はやく</button>
+      <button class="pill lp" id="ytMirror" aria-pressed="false" style="grid-column:span 2" title="どうがを かがみの ように はんてん">かがみ（さゆう はんてん）</button>
     </div>
-    <div class="yhint"><b id="nowName"></b><span>←→ なぞる: もどる・すすむ ／ ↑↓: おと ／ タップ: とめる</span></div>
+    <div class="yhint"><b id="nowName"></b><span id="ytLoopLbl">A〜B を きめると くりかえすよ</span></div>
   </div>
   <div class="card yctl">
     <div class="ytabs" id="ytabs"><button data-t="list" aria-pressed="true">どうがリスト</button><button data-t="marks" aria-pressed="false">しるし</button><button data-t="rec" aria-pressed="false">ろくおん</button></div>
@@ -355,7 +358,7 @@ input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var
     </div>
     <div class="ypane" id="pane-rec" hidden>
       <button class="big red" id="recBtn" style="min-height:56px;font-size:19px">● ろくおん スタート</button>
-      <span class="muted" style="font-size:13px">ひいた あとで きいて、おてほんと くらべよう</span>
+      <span class="muted" style="font-size:13px">3・2・1 の あと どうがと いっしょに ろくおん スタート。あとで きいて おてほんと くらべよう</span>
       <div class="vlist" id="recList"></div>
       <audio id="recAudio" hidden></audio>
     </div>
@@ -484,6 +487,7 @@ function go(v){
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
   if(v!=='tuner')stopMic();
+  if(v!=='yt'){try{if(kind&&P.playing())P.toggle();stopRec();RA.pause()}catch(e){}}
   if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
   scrollTo(0,0);
 }
@@ -716,7 +720,8 @@ const P={
   dur:()=>kind==='yt'?(player?.getDuration?.()||0):kind==='local'?(LV.duration||0):0,
   toggle:()=>{if(kind==='yt'){if(P.playing())player?.pauseVideo?.();else player?.playVideo?.()}else if(kind==='local'){if(P.playing())LV.pause();else LV.play().catch(()=>{})}},
 };
-function resetCtl(){loopA=loopB=null;updLoop();document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'))}
+let curRate=1,rampOn=false;
+function resetCtl(){loopA=loopB=null;curRate=1;updLoop();document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='1'))}
 function ytId(u){u=u.trim();if(/^[\w-]{11}$/.test(u))return u;
   const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null}
 function loadYTApi(){
@@ -758,9 +763,13 @@ $('vidFile').addEventListener('change',async e=>{
   try{await vPut(id,f);S.videos.unshift({kind:'local',id,name});save();renderVids();$('ytNote').textContent='リストに とうろくしたよ。✎ で なまえを かえられるよ。'}
   catch(err){$('ytNote').textContent='iPadの ようりょうが たりず、ほぞんできませんでした（いまは さいせい できます）。'}
 });
-$('ytSpeeds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!kind)return;P.rate(+b.dataset.s);document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('ytSpeeds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!kind)return;curRate=+b.dataset.s;P.rate(curRate);document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 const tf=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function updLoop(){$('ytLoopLbl').textContent=loopA!=null?`A ${tf(loopA)}`+(loopB!=null?` 〜 B ${tf(loopB)} くりかえし中`:' 〜 ? （Bを おしてね）'):'A〜B を きめると くりかえすよ'}
+function updLoop(){$('ytLoopLbl').textContent=(loopA!=null?`A ${tf(loopA)}`+(loopB!=null?` 〜 B ${tf(loopB)} くりかえし中`:' 〜 ? （Bを おしてね）'):'A〜B を きめると くりかえすよ')+(rampOn||curRate!==1?` ・ はやさ ${curRate.toFixed(2).replace(/0$/,'')}`:'')}
+function loopWrap(){if(rampOn&&curRate<1){curRate=Math.min(1,Math.round((curRate+0.05)*100)/100);P.rate(curRate);document.querySelectorAll('#ytSpeeds button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===curRate));updLoop();if(curRate>=1)pluck(1046.5/2,0,0.4)}}
+$('ytRamp').addEventListener('click',()=>{rampOn=!rampOn;$('ytRamp').setAttribute('aria-pressed',rampOn);updLoop();$('ytNote').textContent=rampOn?'A〜B を くりかえす たびに 0.05ずつ はやく なるよ。ゆっくりから はじめよう':''});
+const setMirror=()=>{document.querySelector('.ytwrap').classList.toggle('mirror',!!S.mirror);$('ytMirror').setAttribute('aria-pressed',!!S.mirror)};
+$('ytMirror').addEventListener('click',()=>{S.mirror=!S.mirror;save();setMirror()});setMirror();
 $('ytA').addEventListener('click',()=>{if(!kind)return;loopA=P.time();loopB=null;updLoop()});
 $('ytB').addEventListener('click',()=>{if(!kind||loopA==null)return;const t=P.time();if(t>loopA+0.5){loopB=t;P.seek(loopA)}updLoop()});
 $('ytLoopOff').addEventListener('click',()=>{loopA=loopB=null;updLoop()});
@@ -778,9 +787,9 @@ document.addEventListener('keydown',e=>{
 },true);
 // keep keys working after tapping the YouTube player (focus moves into its frame)
 addEventListener('blur',()=>{if(kind==='yt'&&$('v-yt').classList.contains('on'))setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME')document.activeElement.blur(),window.focus()},0)});
-LV.addEventListener('ended',()=>{if(loopA!=null&&loopB!=null){LV.currentTime=loopA;LV.play()}});
+LV.addEventListener('ended',()=>{if(loopA!=null&&loopB!=null){LV.currentTime=loopA;LV.play();loopWrap()}});
 setInterval(()=>{if(!kind||!P.playing())return;
-  if(loopA!=null&&loopB!=null&&P.time()>=loopB)P.seek(loopA);
+  if(loopA!=null&&loopB!=null&&P.time()>=loopB){P.seek(loopA);loopWrap()}
   playSec+=0.25;if(playSec>=1){playSec-=1;mark('yt');if(!running)addSec(1)}},250);
 const curId=()=>kind==='local'?curLocal:kind==='yt'?(player?.getVideoData?.().video_id||ytPending||null):null;
 let delAsk=-1,editI=-1;
@@ -844,6 +853,11 @@ async function startRec(){
   catch(e){$('ytNote').textContent='マイクが つかえませんでした。せっていで マイクを ゆるしてね。';return}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported?.(t));
   recR=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined);recChunks=[];
+  // count-in 3, 2, 1 so there is time to get ready; the video starts with the recording
+  $('recBtn').className='big';const L=$('swipeLbl');
+  for(const n of [3,2,1]){$('recBtn').textContent=`じゅんび… ${n}`;L.textContent=n;L.style.display='block';pluck(n===1?1318.5/2:880/2,0,0.5);await new Promise(r=>setTimeout(r,800));if(!recR)break}
+  L.style.display='none';if(!recR){recStream.getTracks().forEach(t=>t.stop());recStream=null;return}
+  if(kind&&!P.playing())P.toggle();
   const v=S.videos.find(x=>x.id===curId());
   recInfo={id:'rec-'+Date.now().toString(36),vid:kind?curId():null,vname:v?v.name:'',start:kind?P.time():0,at:Date.now()};
   recR.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
@@ -855,7 +869,7 @@ async function startRec(){
     renderRecs();playRec(S.recs[0]?.id)};
   recR.start(1000);recT0=Date.now();recTick=setInterval(recLabel,250);recLabel();$('recBtn').className='big';mark('yt');
 }
-function stopRec(){if(recR&&recR.state!=='inactive')recR.stop()}
+function stopRec(){if(!recR)return;if(recR.state!=='inactive')recR.stop();else{recR=null;$('recBtn').textContent='● ろくおん スタート';$('recBtn').className='big red'}}
 $('recBtn').addEventListener('click',()=>recR?stopRec():startRec());
 async function playRec(id){if(!id)return;try{const b=await rGet(id);if(!b)return;if(kind&&P.playing())P.toggle();if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(b);RA.src=recUrl;ac();await RA.play()}catch(e){}}
 function playModel(r){if(!r.vid)return;RA.pause();
@@ -910,6 +924,29 @@ LV.addEventListener('play',()=>{if(VOL.gain)ac()});
 {let lock=null,busy=false;setInterval(async()=>{const want=document.visibilityState==='visible'&&(running||mRun||chRun||(kind&&P.playing()));
   if(want&&!lock&&!busy&&navigator.wakeLock){busy=true;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch(e){}busy=false}
   else if(!want&&lock){try{await lock.release()}catch(e){}lock=null}},2000)}
+
+// ---- backup / restore of practice records (for parents)
+$('bkBtn').addEventListener('click',()=>{
+  $('mExtra').innerHTML='<div class="row" style="justify-content:center;margin-bottom:14px"><button class="big blue" id="bkSave" style="font-size:18px">ファイルに ほぞん</button><button class="big green" id="bkLoad" style="font-size:18px">ファイルから もどす</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p class="muted" style="margin:0 0 12px;font-size:14px">れんしゅう じかん・ほし・きろく・しるしを ほぞんします。どうがと ろくおんの ファイルは ふくまれません。</p>';
+  showModal('きろくの バックアップ','');
+});
+$('mExtra').addEventListener('click',async e=>{
+  if(e.target.id==='bkSave'){const d=new Date(),nm=`guitar-kiroku-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+    const {videos,recs,...rest}=S;const json=JSON.stringify({app:'guitar-kids',v:1,at:Date.now(),data:rest});
+    const f=new File([json],nm,{type:'application/json'});
+    try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:nm});hideModal();return}}catch(err){if(err?.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);hideModal()}
+  if(e.target.id==='bkLoad')$('bkFile').click();
+});
+$('mExtra').addEventListener('change',async e=>{if(e.target.id!=='bkFile')return;const f=e.target.files?.[0];if(!f)return;
+  try{const o=JSON.parse(await f.text());if(o.app!=='guitar-kids'||!o.data)throw 0;const d=o.data;
+    for(const[k,v]of Object.entries(d.days||{}))S.days[k]=Math.max(S.days[k]||0,+v||0);
+    for(const[k,v]of Object.entries(d.best||{}))S.best[k]=Math.max(S.best[k]??0,+v||0);
+    for(const[k,v]of Object.entries(d.marks||{}))if(!S.marks[k])S.marks[k]=v;
+    S.menu=Object.assign({},d.menu||{},S.menu||{});
+    for(const k of ['goal','bpm','lefty','mirror'])if(d[k]!=null&&S[k]==null)S[k]=d[k];
+    save();renderTimer();renderCal();renderStreak();renderMenu();$('mExtra').innerHTML='';showModal('もどしたよ','バックアップの きろくを もどしました。')}
+  catch(err){$('mExtra').innerHTML='';showModal('もどせませんでした','この アプリの バックアップ ファイルを えらんでね。')}});
 /* ---------- boot ---------- */
 renderTimer();renderCal();renderStreak();go(location.hash.slice(1)||'home');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&running){running=false;$('pstart').textContent='スタート';$('pstart').className='big green'}if(document.visibilityState==='visible'){renderTimer();renderCal();renderStreak()}});
