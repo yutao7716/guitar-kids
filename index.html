@@ -444,7 +444,10 @@ const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 
 /* ---------- audio ---------- */
 let AC=null;
-const ac=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+// iPad: an audio session of type 'playback' blocks the microphone, so switch to 'play-and-record' while the mic is in use
+let micUsers=0;
+const setSession=()=>{try{if(navigator.audioSession){const t=micUsers>0?'play-and-record':'playback';if(navigator.audioSession.type!==t)navigator.audioSession.type=t}}catch(e){}};
+const ac=()=>{setSession();if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{});return AC};
 const OPEN=[82.41,110,146.83,196,246.94,329.63];// 6→1
 const bufCache={};
 function pluckBuf(f){
@@ -641,6 +644,9 @@ function autoCorr(b,sr){
 }
 function tunerLoop(){
   analyser.getFloatTimeDomainData(buf);
+  {let z=true;for(let i=0;i<buf.length;i+=64)if(buf[i]!==0){z=false;break}micZero=z?micZero+1:0;
+   if(micZero===180)$('micNote').textContent='マイクの おとが とどいていないみたい。「マイクを オフ」→「オン」を してみてね。';
+   if(micZero===0&&$('micNote').textContent.startsWith('マイクの おとが'))$('micNote').textContent=''}
   const f=autoCorr(buf,AC.sampleRate);
   if(f>60&&f<1200){
     smooth=smooth?smooth*0.7+f*0.3:f;
@@ -660,23 +666,41 @@ function tunerLoop(){
   else if(performance.now()-silentSince>1500){$('tmsg').textContent='げんを 1本 ひいてね';$('tmsg').style.color='';}
   rafId=requestAnimationFrame(tunerLoop);
 }
+let micBusy=false,micZero=0;
+function micErr(e){
+  const n=e&&e.name;
+  if(location.protocol!=='https:'&&location.hostname!=='localhost')return 'マイクは https の ページでしか つかえません。したの おてほんの おとで みみで あわせてね。';
+  if(n==='NotAllowedError'||n==='SecurityError')return 'マイクが ゆるされていません。iPadの「せってい」→「Safari」→「マイク」を「きょか」に して、もういちど おしてね。';
+  if(n==='NotReadableError'||n==='AbortError')return 'ほかの アプリが マイクを つかっているかも。そのアプリを とじて、もういちど おしてね。';
+  if(n==='NotFoundError')return 'マイクが みつかりませんでした。';
+  return 'マイクが つかえませんでした。もういちど おしてみてね。だめなら したの おてほんの おとで あわせよう。';
+}
 async function startMic(){
+  if(micBusy||micStream)return;micBusy=true;micZero=0;
+  $('micBtn').textContent='じゅんびちゅう…';$('micNote').textContent='';
+  micUsers++;const c=ac(); // resume audio while we still have the tap
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomic');
-    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const c=ac();const src=c.createMediaStreamSource(micStream);analyser=c.createAnalyser();analyser.fftSize=2048;buf=new Float32Array(analyser.fftSize);src.connect(analyser);
-    $('micBtn').textContent='マイクを オフ';$('micBtn').className='big red';$('micNote').textContent='';
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(c.state!=='running'){try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,800))])}catch(e){}}
+    micStream=st;
+    const tr=st.getAudioTracks()[0];if(tr)tr.addEventListener('ended',()=>{stopMic();$('micNote').textContent='マイクが とまったよ。もういちど「マイクを オン」を おしてね。'});
+    const src=c.createMediaStreamSource(st);analyser=c.createAnalyser();analyser.fftSize=2048;buf=new Float32Array(analyser.fftSize);src.connect(analyser);
+    $('micBtn').textContent='マイクを オフ';$('micBtn').className='big red';
+    if(c.state!=='running')$('micNote').textContent='おとが とまっているみたい。もういちど「マイクを オフ」→「オン」を してね。';
     tunerLoop();mark('tuner');
   }catch(e){
-    micStream=null;
-    $('micNote').textContent=location.protocol!=='https:'&&location.hostname!=='localhost'?'マイクは https の ページでしか つかえません。したの おてほんの おとで みみで あわせてね。':'マイクが つかえませんでした。せっていで マイクを ゆるすか、したの おてほんの おとで あわせてね。';
-  }
+    micStream=null;micUsers=Math.max(0,micUsers-1);setSession();
+    $('micBtn').textContent='マイクを オン';$('micBtn').className='big blue';
+    $('micNote').textContent=micErr(e);
+  }finally{micBusy=false}
 }
 function stopMic(){
-  if(!micStream)return;cancelAnimationFrame(rafId);micStream.getTracks().forEach(t=>t.stop());micStream=null;
+  if(!micStream)return;cancelAnimationFrame(rafId);micStream.getTracks().forEach(t=>t.stop());micStream=null;micUsers=Math.max(0,micUsers-1);setSession();
   $('micBtn').textContent='マイクを オン';$('micBtn').className='big blue';drawGauge(null);$('tnote').textContent='−';$('tmsg').textContent='マイクを オンにして げんを ひいてね';
   document.querySelectorAll('#strings button').forEach(b=>b.classList.remove('hit'));
 }
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopMic()});
 $('micBtn').addEventListener('click',()=>micStream?stopMic():startMic());
 
 /* ---------- chord change ---------- */
@@ -910,19 +934,20 @@ const RA=$('recAudio');let recUrl=null;
 function recLabel(){const sec=Math.floor((Date.now()-recT0)/1000);$('recBtn').textContent=`■ ストップ（${tf(sec)}）`;if(sec>=180)stopRec()}
 async function startRec(){
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('ytNote').textContent='この ブラウザでは ろくおん できません';return}
+  micUsers++;ac();
   try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
-  catch(e){$('ytNote').textContent='マイクが つかえませんでした。せっていで マイクを ゆるしてね。';return}
+  catch(e){micUsers=Math.max(0,micUsers-1);setSession();$('ytNote').textContent=micErr(e);return}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported?.(t));
   recR=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined);recChunks=[];
   // count-in 3, 2, 1 so there is time to get ready; the video starts with the recording
   $('recBtn').className='big';const L=$('swipeLbl');
   for(const n of [3,2,1]){$('recBtn').textContent=`じゅんび… ${n}`;L.textContent=n;L.style.display='block';pluck(n===1?1318.5/2:880/2,0,0.5);await new Promise(r=>setTimeout(r,800));if(!recR)break}
-  L.style.display='none';if(!recR){recStream.getTracks().forEach(t=>t.stop());recStream=null;return}
+  L.style.display='none';if(!recR){recStream.getTracks().forEach(t=>t.stop());recStream=null;micUsers=Math.max(0,micUsers-1);setSession();return}
   if(kind&&!P.playing())P.toggle();
   const v=S.videos.find(x=>x.id===curId());
   recInfo={id:'rec-'+Date.now().toString(36),vid:kind?curId():null,vname:v?v.name:'',start:kind?P.time():0,at:Date.now()};
   recR.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
-  recR.onstop=async()=>{recStream.getTracks().forEach(t=>t.stop());recStream=null;clearInterval(recTick);
+  recR.onstop=async()=>{recStream.getTracks().forEach(t=>t.stop());recStream=null;micUsers=Math.max(0,micUsers-1);setSession();clearInterval(recTick);
     const blob=new Blob(recChunks,{type:recR.mimeType||mt||'audio/mp4'});recInfo.dur=Math.round((Date.now()-recT0)/1000);recR=null;S.recCount=(S.recCount||0)+1;
     $('recBtn').textContent='● ろくおん スタート';$('recBtn').className='big red';
     try{await rPut(recInfo.id,blob);S.recs.unshift(recInfo);
